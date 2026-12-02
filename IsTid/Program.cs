@@ -1,12 +1,10 @@
-var builder = WebApplication.CreateBuilder(args);
+using IsTid.Models;
 
-// Add services to the container.
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -14,28 +12,35 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var summaries = new[]
+var bookings = new List<Booking>
 {
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+    new Booking
+    {
+        Id = 1,
+        IceSurface = "Bane 1",
+        StartTime = new DateTime(2026, 12, 5, 17, 0, 0),
+        EndTime = new DateTime(2026, 12, 5, 18, 30, 0),
+        Activity = "Trening",
+        BookedBy = "U16-laget"
+    },
+    new Booking
+    {
+        Id = 2,
+        IceSurface = "Bane 1",
+        StartTime = new DateTime(2026, 12, 6, 12, 0, 0),
+        EndTime = new DateTime(2026, 12, 6, 14, 0, 0),
+        Activity = "Publikumsskøyting",
+        BookedBy = "Ishallen"
+    }
 };
 
-app.MapGet("/weatherforecast", () =>
+app.MapGet("/bookings", () => bookings);
+
+
+app.MapGet("/bookings/{id}", (int id) =>
 {
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast");
+    var booking = bookings.FirstOrDefault(b => b.Id == id);
+    return booking is null ? Results.NotFound() : Results.Ok(booking);
+});
 
 app.Run();
-
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
