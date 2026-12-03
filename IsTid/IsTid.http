@@ -14,3 +14,18 @@ Content-Type: application/json
   "activity": "Kamp",
   "bookedBy": "Seniorlaget"
 }
+
+### Endre booking 1
+PUT {{IsTid_HostAddress}}/bookings/1
+Content-Type: application/json
+
+{
+  "iceSurface": "Bane 1",
+  "startTime": "2026-12-05T18:00:00",
+  "endTime": "2026-12-05T19:30:00",
+  "activity": "Trening",
+  "bookedBy": "U16-laget"
+}
+
+### Sletta booking 2
+DELETE {{IsTid_HostAddress}}/bookings/2

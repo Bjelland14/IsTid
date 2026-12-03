@@ -50,4 +50,36 @@ app.MapPost("/bookings", (Booking newBooking) =>
     return Results.Created($"/bookings/{newBooking.Id}", newBooking);
 });
 
+app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
+{
+    var booking = bookings.FirstOrDefault(b => b.Id == id);
+    if (booking is null)
+    {
+        return Results.NotFound();
+    }
+
+    booking.IceSurface = updatedBooking.IceSurface;
+    booking.StartTime = updatedBooking.StartTime;
+    booking.EndTime = updatedBooking.EndTime;
+    booking.Activity = updatedBooking.Activity;
+    booking.BookedBy = updatedBooking.BookedBy;
+
+    return Results.Ok(booking);
+});
+
+// Slett ein booking
+app.MapDelete("/bookings/{id}", (int id) =>
+{
+    var booking = bookings.FirstOrDefault(b => b.Id == id);
+    if (booking is null)
+    {
+        return Results.NotFound();
+    }
+
+    bookings.Remove(booking);
+    return Results.NoContent();
+});
+
+
+
 app.Run();
