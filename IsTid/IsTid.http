@@ -41,3 +41,27 @@ Content-Type: application/json
   "activity": "Trening",
   "bookedBy": "U12-laget"
 }
+
+### Dobbeltbooking (overlapper med booking 1 på Bane 1)
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurface": "Bane 1",
+  "startTime": "2026-12-05T18:00:00",
+  "endTime": "2026-12-05T19:00:00",
+  "activity": "Trening",
+  "bookedBy": "U14-laget"
+}
+
+### Samme tid, men på Bane 2 (skal gå bra)
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurface": "Bane 2",
+  "startTime": "2026-12-05T18:00:00",
+  "endTime": "2026-12-05T19:00:00",
+  "activity": "Trening",
+  "bookedBy": "U14-laget"
+}

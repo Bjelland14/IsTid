@@ -34,20 +34,37 @@ var bookings = new List<Booking>
     }
 };
 
+// Sjekker om en booking overlapper med en annen på samme isflate
+bool HasOverlap(Booking candidate, int? ignoreId = null)
+{
+    return bookings.Any(b =>
+        b.Id != ignoreId &&
+        b.IceSurface == candidate.IceSurface &&
+        candidate.StartTime < b.EndTime &&
+        candidate.EndTime > b.StartTime);
+}
+
+// Hent alle bookinger
 app.MapGet("/bookings", () => bookings);
 
-
+// Hent én booking
 app.MapGet("/bookings/{id}", (int id) =>
 {
     var booking = bookings.FirstOrDefault(b => b.Id == id);
     return booking is null ? Results.NotFound() : Results.Ok(booking);
 });
 
+// Opprett en booking
 app.MapPost("/bookings", (Booking newBooking) =>
 {
-     if (newBooking.EndTime <= newBooking.StartTime)
+    if (newBooking.EndTime <= newBooking.StartTime)
     {
         return Results.BadRequest("Sluttid må være etter starttid.");
+    }
+
+    if (HasOverlap(newBooking))
+    {
+        return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
 
     newBooking.Id = bookings.Count == 0 ? 1 : bookings.Max(b => b.Id) + 1;
@@ -55,6 +72,7 @@ app.MapPost("/bookings", (Booking newBooking) =>
     return Results.Created($"/bookings/{newBooking.Id}", newBooking);
 });
 
+// Endre en booking
 app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
 {
     var booking = bookings.FirstOrDefault(b => b.Id == id);
@@ -62,9 +80,15 @@ app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
     {
         return Results.NotFound();
     }
+
     if (updatedBooking.EndTime <= updatedBooking.StartTime)
     {
         return Results.BadRequest("Sluttid må være etter starttid.");
+    }
+
+    if (HasOverlap(updatedBooking, id))
+    {
+        return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
 
     booking.IceSurface = updatedBooking.IceSurface;
@@ -76,7 +100,7 @@ app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
     return Results.Ok(booking);
 });
 
-// Sletta ein booking
+// Slett en booking
 app.MapDelete("/bookings/{id}", (int id) =>
 {
     var booking = bookings.FirstOrDefault(b => b.Id == id);
@@ -88,7 +112,5 @@ app.MapDelete("/bookings/{id}", (int id) =>
     bookings.Remove(booking);
     return Results.NoContent();
 });
-
-
 
 app.Run();
