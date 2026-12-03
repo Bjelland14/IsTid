@@ -45,6 +45,11 @@ app.MapGet("/bookings/{id}", (int id) =>
 
 app.MapPost("/bookings", (Booking newBooking) =>
 {
+     if (newBooking.EndTime <= newBooking.StartTime)
+    {
+        return Results.BadRequest("Sluttid må være etter starttid.");
+    }
+
     newBooking.Id = bookings.Count == 0 ? 1 : bookings.Max(b => b.Id) + 1;
     bookings.Add(newBooking);
     return Results.Created($"/bookings/{newBooking.Id}", newBooking);
@@ -57,6 +62,10 @@ app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
     {
         return Results.NotFound();
     }
+    if (updatedBooking.EndTime <= updatedBooking.StartTime)
+    {
+        return Results.BadRequest("Sluttid må være etter starttid.");
+    }
 
     booking.IceSurface = updatedBooking.IceSurface;
     booking.StartTime = updatedBooking.StartTime;
@@ -67,7 +76,7 @@ app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
     return Results.Ok(booking);
 });
 
-// Slett ein booking
+// Sletta ein booking
 app.MapDelete("/bookings/{id}", (int id) =>
 {
     var booking = bookings.FirstOrDefault(b => b.Id == id);
