@@ -43,4 +43,11 @@ app.MapGet("/bookings/{id}", (int id) =>
     return booking is null ? Results.NotFound() : Results.Ok(booking);
 });
 
+app.MapPost("/bookings", (Booking newBooking) =>
+{
+    newBooking.Id = bookings.Count == 0 ? 1 : bookings.Max(b => b.Id) + 1;
+    bookings.Add(newBooking);
+    return Results.Created($"/bookings/{newBooking.Id}", newBooking);
+});
+
 app.Run();

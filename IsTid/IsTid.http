@@ -1,6 +1,16 @@
 @IsTid_HostAddress = http://localhost:5072
 
-GET {{IsTid_HostAddress}}/weatherforecast/
-Accept: application/json
+### Hent alle bookings
+GET {{IsTid_HostAddress}}/bookings
 
-###
+### Oppretter en ny booking
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurface": "Bane 2",
+  "startTime": "2026-12-07T18:00:00",
+  "endTime": "2026-12-07T19:30:00",
+  "activity": "Kamp",
+  "bookedBy": "Seniorlaget"
+}
