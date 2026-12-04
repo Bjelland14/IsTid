@@ -16,32 +16,10 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-var bookings = new List<Booking>
-{
-    new Booking
-    {
-        Id = 1,
-        IceSurface = "Bane 1",
-        StartTime = new DateTime(2026, 12, 5, 17, 0, 0),
-        EndTime = new DateTime(2026, 12, 5, 18, 30, 0),
-        Activity = "Trening",
-        BookedBy = "U16-laget"
-    },
-    new Booking
-    {
-        Id = 2,
-        IceSurface = "Bane 1",
-        StartTime = new DateTime(2026, 12, 6, 12, 0, 0),
-        EndTime = new DateTime(2026, 12, 6, 14, 0, 0),
-        Activity = "Publikumsskøyting",
-        BookedBy = "Ishallen"
-    }
-};
-
 // Sjekker om en booking overlapper med en annen på samme isflate
-bool HasOverlap(Booking candidate, int? ignoreId = null)
+async Task<bool> HasOverlapAsync(IsTidDbContext db, Booking candidate, int? ignoreId = null)
 {
-    return bookings.Any(b =>
+    return await db.Bookings.AnyAsync(b =>
         b.Id != ignoreId &&
         b.IceSurface == candidate.IceSurface &&
         candidate.StartTime < b.EndTime &&
@@ -49,37 +27,42 @@ bool HasOverlap(Booking candidate, int? ignoreId = null)
 }
 
 // Hent alle bookinger
-app.MapGet("/bookings", () => bookings);
+app.MapGet("/bookings", async (IsTidDbContext db) =>
+{
+    return await db.Bookings.ToListAsync();
+});
 
 // Hent én booking
-app.MapGet("/bookings/{id}", (int id) =>
+app.MapGet("/bookings/{id}", async (int id, IsTidDbContext db) =>
 {
-    var booking = bookings.FirstOrDefault(b => b.Id == id);
+    var booking = await db.Bookings.FindAsync(id);
     return booking is null ? Results.NotFound() : Results.Ok(booking);
 });
 
 // Opprett en booking
-app.MapPost("/bookings", (Booking newBooking) =>
+app.MapPost("/bookings", async (Booking newBooking, IsTidDbContext db) =>
 {
     if (newBooking.EndTime <= newBooking.StartTime)
     {
         return Results.BadRequest("Sluttid må være etter starttid.");
     }
 
-    if (HasOverlap(newBooking))
+    if (await HasOverlapAsync(db, newBooking))
     {
         return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
 
-    newBooking.Id = bookings.Count == 0 ? 1 : bookings.Max(b => b.Id) + 1;
-    bookings.Add(newBooking);
+    newBooking.Id = 0; // Databasen lager id-en selv
+    db.Bookings.Add(newBooking);
+    await db.SaveChangesAsync();
+
     return Results.Created($"/bookings/{newBooking.Id}", newBooking);
 });
 
 // Endre en booking
-app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
+app.MapPut("/bookings/{id}", async (int id, Booking updatedBooking, IsTidDbContext db) =>
 {
-    var booking = bookings.FirstOrDefault(b => b.Id == id);
+    var booking = await db.Bookings.FindAsync(id);
     if (booking is null)
     {
         return Results.NotFound();
@@ -90,7 +73,7 @@ app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
         return Results.BadRequest("Sluttid må være etter starttid.");
     }
 
-    if (HasOverlap(updatedBooking, id))
+    if (await HasOverlapAsync(db, updatedBooking, id))
     {
         return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
@@ -101,19 +84,21 @@ app.MapPut("/bookings/{id}", (int id, Booking updatedBooking) =>
     booking.Activity = updatedBooking.Activity;
     booking.BookedBy = updatedBooking.BookedBy;
 
+    await db.SaveChangesAsync();
     return Results.Ok(booking);
 });
 
-// Slett en booking
-app.MapDelete("/bookings/{id}", (int id) =>
+// Sletter en booking
+app.MapDelete("/bookings/{id}", async (int id, IsTidDbContext db) =>
 {
-    var booking = bookings.FirstOrDefault(b => b.Id == id);
+    var booking = await db.Bookings.FindAsync(id);
     if (booking is null)
     {
         return Results.NotFound();
     }
 
-    bookings.Remove(booking);
+    db.Bookings.Remove(booking);
+    await db.SaveChangesAsync();
     return Results.NoContent();
 });
 
