@@ -1,7 +1,11 @@
+using IsTid.Data;
 using IsTid.Models;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
+builder.Services.AddDbContext<IsTidDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("IsTid")));
 
 var app = builder.Build();
 
