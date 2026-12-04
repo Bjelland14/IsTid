@@ -15,7 +15,7 @@ namespace IsTid.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.0");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
             modelBuilder.Entity("IsTid.Models.Booking", b =>
                 {
@@ -34,16 +34,103 @@ namespace IsTid.Migrations
                     b.Property<DateTime>("EndTime")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("IceSurface")
-                        .IsRequired()
-                        .HasColumnType("TEXT");
+                    b.Property<int>("IceSurfaceId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("StartTime")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("IceSurfaceId");
+
                     b.ToTable("Bookings");
+                });
+
+            modelBuilder.Entity("IsTid.Models.IceRink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("IceRinks");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Address = "Isveien 1",
+                            Name = "Nordbyen Ishall"
+                        });
+                });
+
+            modelBuilder.Entity("IsTid.Models.IceSurface", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("IceRinkId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IceRinkId");
+
+                    b.ToTable("IceSurfaces");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            IceRinkId = 1,
+                            Name = "Bane 1"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            IceRinkId = 1,
+                            Name = "Bane 2"
+                        });
+                });
+
+            modelBuilder.Entity("IsTid.Models.Booking", b =>
+                {
+                    b.HasOne("IsTid.Models.IceSurface", "IceSurface")
+                        .WithMany()
+                        .HasForeignKey("IceSurfaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("IceSurface");
+                });
+
+            modelBuilder.Entity("IsTid.Models.IceSurface", b =>
+                {
+                    b.HasOne("IsTid.Models.IceRink", null)
+                        .WithMany("IceSurfaces")
+                        .HasForeignKey("IceRinkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("IsTid.Models.IceRink", b =>
+                {
+                    b.Navigation("IceSurfaces");
                 });
 #pragma warning restore 612, 618
         }

@@ -1,14 +1,29 @@
 @IsTid_HostAddress = http://localhost:5072
 
-### Hent alle bookings
+### Hent alle ishaller med isflater
+GET {{IsTid_HostAddress}}/icerinks
+
+### Hent alle bookinger
 GET {{IsTid_HostAddress}}/bookings
 
-### Oppretter en ny booking
+### Opprett booking på Bane 1
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
-  "iceSurface": "Bane 2",
+  "iceSurfaceId": 1,
+  "startTime": "2026-12-05T17:00:00",
+  "endTime": "2026-12-05T18:30:00",
+  "activity": "Trening",
+  "bookedBy": "U16-laget"
+}
+
+### Opprett booking på Bane 2
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 2,
   "startTime": "2026-12-07T18:00:00",
   "endTime": "2026-12-07T19:30:00",
   "activity": "Kamp",
@@ -20,22 +35,22 @@ PUT {{IsTid_HostAddress}}/bookings/1
 Content-Type: application/json
 
 {
-  "iceSurface": "Bane 1",
+  "iceSurfaceId": 1,
   "startTime": "2026-12-05T18:00:00",
   "endTime": "2026-12-05T19:30:00",
   "activity": "Trening",
   "bookedBy": "U16-laget"
 }
 
-### Sletta booking 2
+### Slett booking 2
 DELETE {{IsTid_HostAddress}}/bookings/2
 
-### Ugyldig booking 
+### Ugyldig booking (slutter før den starter)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
-  "iceSurface": "Bane 2",
+  "iceSurfaceId": 2,
   "startTime": "2026-12-08T18:00:00",
   "endTime": "2026-12-08T17:00:00",
   "activity": "Trening",
@@ -47,7 +62,7 @@ POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
-  "iceSurface": "Bane 1",
+  "iceSurfaceId": 1,
   "startTime": "2026-12-05T18:00:00",
   "endTime": "2026-12-05T19:00:00",
   "activity": "Trening",
@@ -59,9 +74,21 @@ POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
-  "iceSurface": "Bane 2",
+  "iceSurfaceId": 2,
   "startTime": "2026-12-05T18:00:00",
   "endTime": "2026-12-05T19:00:00",
   "activity": "Trening",
   "bookedBy": "U14-laget"
+}
+
+### Isflate som ikke finnes
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 99,
+  "startTime": "2026-12-09T18:00:00",
+  "endTime": "2026-12-09T19:00:00",
+  "activity": "Trening",
+  "bookedBy": "U10-laget"
 }

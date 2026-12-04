@@ -21,27 +21,49 @@ async Task<bool> HasOverlapAsync(IsTidDbContext db, Booking candidate, int? igno
 {
     return await db.Bookings.AnyAsync(b =>
         b.Id != ignoreId &&
-        b.IceSurface == candidate.IceSurface &&
+        b.IceSurfaceId == candidate.IceSurfaceId &&
         candidate.StartTime < b.EndTime &&
         candidate.EndTime > b.StartTime);
 }
 
+// ===== ISHALLER =====
+
+// Hent alle ishaller med isflatene sine
+app.MapGet("/icerinks", async (IsTidDbContext db) =>
+{
+    return await db.IceRinks
+        .Include(r => r.IceSurfaces)
+        .ToListAsync();
+});
+
+// ===== BOOKINGER =====
+
 // Hent alle bookinger
 app.MapGet("/bookings", async (IsTidDbContext db) =>
 {
-    return await db.Bookings.ToListAsync();
+    return await db.Bookings
+        .Include(b => b.IceSurface)
+        .ToListAsync();
 });
 
 // Hent én booking
 app.MapGet("/bookings/{id}", async (int id, IsTidDbContext db) =>
 {
-    var booking = await db.Bookings.FindAsync(id);
+    var booking = await db.Bookings
+        .Include(b => b.IceSurface)
+        .FirstOrDefaultAsync(b => b.Id == id);
+
     return booking is null ? Results.NotFound() : Results.Ok(booking);
 });
 
 // Opprett en booking
 app.MapPost("/bookings", async (Booking newBooking, IsTidDbContext db) =>
 {
+    if (!await db.IceSurfaces.AnyAsync(s => s.Id == newBooking.IceSurfaceId))
+    {
+        return Results.BadRequest("Isflaten finnes ikke.");
+    }
+
     if (newBooking.EndTime <= newBooking.StartTime)
     {
         return Results.BadRequest("Sluttid må være etter starttid.");
@@ -52,7 +74,8 @@ app.MapPost("/bookings", async (Booking newBooking, IsTidDbContext db) =>
         return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
 
-    newBooking.Id = 0; // Databasen lager id-en selv
+    newBooking.Id = 0;           // Databasen lager id-en selv
+    newBooking.IceSurface = null; // Vi kobler kun med IceSurfaceId
     db.Bookings.Add(newBooking);
     await db.SaveChangesAsync();
 
@@ -68,6 +91,11 @@ app.MapPut("/bookings/{id}", async (int id, Booking updatedBooking, IsTidDbConte
         return Results.NotFound();
     }
 
+    if (!await db.IceSurfaces.AnyAsync(s => s.Id == updatedBooking.IceSurfaceId))
+    {
+        return Results.BadRequest("Isflaten finnes ikke.");
+    }
+
     if (updatedBooking.EndTime <= updatedBooking.StartTime)
     {
         return Results.BadRequest("Sluttid må være etter starttid.");
@@ -78,7 +106,7 @@ app.MapPut("/bookings/{id}", async (int id, Booking updatedBooking, IsTidDbConte
         return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
 
-    booking.IceSurface = updatedBooking.IceSurface;
+    booking.IceSurfaceId = updatedBooking.IceSurfaceId;
     booking.StartTime = updatedBooking.StartTime;
     booking.EndTime = updatedBooking.EndTime;
     booking.Activity = updatedBooking.Activity;
@@ -88,7 +116,7 @@ app.MapPut("/bookings/{id}", async (int id, Booking updatedBooking, IsTidDbConte
     return Results.Ok(booking);
 });
 
-// Sletter en booking
+// Slett en booking
 app.MapDelete("/bookings/{id}", async (int id, IsTidDbContext db) =>
 {
     var booking = await db.Bookings.FindAsync(id);
