@@ -69,8 +69,14 @@ namespace IsTid.Migrations
                         new
                         {
                             Id = 1,
-                            Address = "Isveien 1",
-                            Name = "Nordbyen Ishall"
+                            Address = "",
+                            Name = "Pilå Ishall"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Address = "",
+                            Name = "Vågen Ishall"
                         });
                 });
 
@@ -98,13 +104,13 @@ namespace IsTid.Migrations
                         {
                             Id = 1,
                             IceRinkId = 1,
-                            Name = "Bane 1"
+                            Name = "Hovedbanen"
                         },
                         new
                         {
                             Id = 2,
-                            IceRinkId = 1,
-                            Name = "Bane 2"
+                            IceRinkId = 2,
+                            Name = "Hovedbanen"
                         });
                 });
 
