@@ -1,12 +1,21 @@
 using IsTid.Data;
 using IsTid.Models;
-using Microsoft.EntityFrameworkCore;
 using IsTid.Services;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddDbContext<IsTidDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("IsTid")));
+
+// CORS: gi React-appen lov til å hente data
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
 
 var app = builder.Build();
 
@@ -16,6 +25,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("Frontend");
 
 // Sjekker om en booking overlapper med en annen på samme isflate
 async Task<bool> HasOverlapAsync(IsTidDbContext db, Booking candidate, int? ignoreId = null)
@@ -110,8 +120,8 @@ app.MapPost("/bookings", async (Booking newBooking, IsTidDbContext db) =>
         return Results.Conflict("Isflaten er allerede booket i dette tidsrommet.");
     }
 
-    newBooking.Id = 0;           // Databasen lager id-en selv
-    newBooking.IceSurface = null; // Vi kobler kun med IceSurfaceId
+    newBooking.Id = 0;
+    newBooking.IceSurface = null;
     db.Bookings.Add(newBooking);
     await db.SaveChangesAsync();
 
