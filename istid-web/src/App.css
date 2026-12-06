@@ -1,0 +1,64 @@
+.app {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.subtitle {
+  margin-top: -0.5rem;
+  color: #444;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+input[type="date"] {
+  font-size: 1rem;
+  padding: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.slots {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.slot {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-left: 0.5rem solid;
+  border-radius: 0.25rem;
+  font-size: 1.05rem;
+}
+
+.slot--free {
+  background: #e6f4ea;
+  border-color: #1e7d34;
+  color: #0b3d17;
+}
+
+.slot--busy {
+  background: #fdecea;
+  border-color: #b3261e;
+  color: #5c1210;
+}
+
+.slot__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.slot__status {
+  font-weight: 600;
+}
+
+.error {
+  color: #b3261e;
+  font-weight: 600;
+}
