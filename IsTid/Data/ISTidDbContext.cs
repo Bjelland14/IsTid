@@ -13,15 +13,30 @@ public class IsTidDbContext : DbContext
     public DbSet<IceRink> IceRinks => Set<IceRink>();
     public DbSet<IceSurface> IceSurfaces => Set<IceSurface>();
 
-   protected override void OnModelCreating(ModelBuilder modelBuilder)
-{
-    // Startdata: ishaller og isflater
-    modelBuilder.Entity<IceRink>().HasData(
-        new IceRink { Id = 1, Name = "Pilå Ishall", Address = "" },
-        new IceRink { Id = 2, Name = "Vågen Ishall", Address = "" });
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Startdata: ishaller med åpningstider
+        modelBuilder.Entity<IceRink>().HasData(
+            new IceRink
+            {
+                Id = 1,
+                Name = "Pilå Ishall",
+                Address = "",
+                OpeningTime = new TimeOnly(7, 0),
+                ClosingTime = new TimeOnly(23, 0)
+            },
+            new IceRink
+            {
+                Id = 2,
+                Name = "Vågen Ishall",
+                Address = "",
+                OpeningTime = new TimeOnly(8, 0),
+                ClosingTime = new TimeOnly(22, 0)
+            });
 
-    modelBuilder.Entity<IceSurface>().HasData(
-        new IceSurface { Id = 1, Name = "Hovedbanen", IceRinkId = 1 },
-        new IceSurface { Id = 2, Name = "Hovedbanen", IceRinkId = 2 });
+        // Startdata: isflater
+        modelBuilder.Entity<IceSurface>().HasData(
+            new IceSurface { Id = 1, Name = "Hovedbanen", IceRinkId = 1 },
+            new IceSurface { Id = 2, Name = "Hovedbanen", IceRinkId = 2 });
     }
 }

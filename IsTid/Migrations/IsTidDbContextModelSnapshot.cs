@@ -57,8 +57,14 @@ namespace IsTid.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<TimeOnly>("ClosingTime")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Name")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("OpeningTime")
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -70,13 +76,17 @@ namespace IsTid.Migrations
                         {
                             Id = 1,
                             Address = "",
-                            Name = "Pilå Ishall"
+                            ClosingTime = new TimeOnly(23, 0, 0),
+                            Name = "Pilå Ishall",
+                            OpeningTime = new TimeOnly(7, 0, 0)
                         },
                         new
                         {
                             Id = 2,
                             Address = "",
-                            Name = "Vågen Ishall"
+                            ClosingTime = new TimeOnly(22, 0, 0),
+                            Name = "Vågen Ishall",
+                            OpeningTime = new TimeOnly(8, 0, 0)
                         });
                 });
 
