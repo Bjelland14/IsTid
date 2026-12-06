@@ -1,6 +1,7 @@
 using IsTid.Data;
 using IsTid.Models;
 using Microsoft.EntityFrameworkCore;
+using IsTid.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
@@ -34,6 +35,41 @@ app.MapGet("/icerinks", async (IsTidDbContext db) =>
     return await db.IceRinks
         .Include(r => r.IceSurfaces)
         .ToListAsync();
+});
+
+// Isvarsel: ledige og opptatte tider for en ishall på en gitt dato
+app.MapGet("/icerinks/{id}/availability", async (int id, DateOnly date, IsTidDbContext db) =>
+{
+    var rink = await db.IceRinks
+        .Include(r => r.IceSurfaces)
+        .FirstOrDefaultAsync(r => r.Id == id);
+
+    if (rink is null)
+    {
+        return Results.NotFound();
+    }
+
+    var dayStart = date.ToDateTime(rink.OpeningTime);
+    var dayEnd = date.ToDateTime(rink.ClosingTime);
+    var surfaceIds = rink.IceSurfaces.Select(s => s.Id).ToList();
+
+    var bookings = await db.Bookings
+        .Where(b => surfaceIds.Contains(b.IceSurfaceId)
+                 && b.StartTime < dayEnd
+                 && b.EndTime > dayStart)
+        .ToListAsync();
+
+    var result = rink.IceSurfaces
+        .Select(surface => new SurfaceAvailability(
+            surface.Id,
+            surface.Name,
+            AvailabilityCalculator.Calculate(
+                dayStart,
+                dayEnd,
+                bookings.Where(b => b.IceSurfaceId == surface.Id))))
+        .ToList();
+
+    return Results.Ok(result);
 });
 
 // ===== BOOKINGER =====
