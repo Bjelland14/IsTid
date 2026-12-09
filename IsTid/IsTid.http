@@ -135,3 +135,24 @@ Content-Type: application/json
   "activity": "Spontanhockey",
   "bookedBy": "Vennegjengen"
 }
+
+### Isvarsel for Pilå Ishall 12. desember (skal vise Restis)
+GET {{IsTid_HostAddress}}/icerinks/1/availability?date=2026-12-12
+
+### Restis 5: Opprett en booking i Vågen Ishall
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 2,
+  "startTime": "2026-12-13T19:00:00",
+  "endTime": "2026-12-13T20:00:00",
+  "activity": "Trening",
+  "bookedBy": "Seniorlaget"
+}
+
+### Restis 6: Frigi den (bytt ut id med svaret fra Restis 5)
+POST {{IsTid_HostAddress}}/bookings/5/release
+
+### Restis-listen
+GET {{IsTid_HostAddress}}/restis

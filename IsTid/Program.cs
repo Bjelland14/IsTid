@@ -13,7 +13,7 @@ builder.Services.AddDbContext<IsTidDbContext>(options =>
 builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-// CORS: gir React-appen lov til å hente data
+// CORS: gi React-appen lov til å hente data
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -53,7 +53,7 @@ app.MapGet("/icerinks", async (IsTidDbContext db) =>
         .ToListAsync();
 });
 
-// Isvarsel: ledige og opptatte tider for en ishall på en gitt dato
+// Isvarsel: ledige, opptatte og Restis-tider for en ishall på en gitt dato
 app.MapGet("/icerinks/{id}/availability", async (int id, DateOnly date, IsTidDbContext db) =>
 {
     var rink = await db.IceRinks
@@ -69,9 +69,9 @@ app.MapGet("/icerinks/{id}/availability", async (int id, DateOnly date, IsTidDbC
     var dayEnd = date.ToDateTime(rink.ClosingTime);
     var surfaceIds = rink.IceSurfaces.Select(s => s.Id).ToList();
 
+    // Hent både aktive og frigitte bookinger denne dagen
     var bookings = await db.Bookings
         .Where(b => surfaceIds.Contains(b.IceSurfaceId)
-                 && b.Status == BookingStatus.Active
                  && b.StartTime < dayEnd
                  && b.EndTime > dayStart)
         .ToListAsync();
@@ -83,10 +83,37 @@ app.MapGet("/icerinks/{id}/availability", async (int id, DateOnly date, IsTidDbC
             AvailabilityCalculator.Calculate(
                 dayStart,
                 dayEnd,
-                bookings.Where(b => b.IceSurfaceId == surface.Id))))
+                bookings.Where(b => b.IceSurfaceId == surface.Id && b.Status == BookingStatus.Active),
+                bookings.Where(b => b.IceSurfaceId == surface.Id && b.Status == BookingStatus.Released))))
         .ToList();
 
     return Results.Ok(result);
+});
+
+// ===== RESTIS =====
+
+// Restis-listen: frigitt istid fremover, på tvers av alle haller
+app.MapGet("/restis", async (IsTidDbContext db) =>
+{
+    var now = DateTime.Now;
+
+    var restis = await (
+        from b in db.Bookings
+        join s in db.IceSurfaces on b.IceSurfaceId equals s.Id
+        join r in db.IceRinks on s.IceRinkId equals r.Id
+        where b.Status == BookingStatus.Released
+              && b.EndTime > now
+              // Ikke vis tid som noen allerede har booket på nytt
+              && !db.Bookings.Any(a =>
+                    a.Status == BookingStatus.Active
+                    && a.IceSurfaceId == b.IceSurfaceId
+                    && a.StartTime < b.EndTime
+                    && a.EndTime > b.StartTime)
+        orderby b.StartTime
+        select new RestisSlot(b.Id, r.Name, s.Name, b.StartTime, b.EndTime, b.ReleasedAt)
+    ).ToListAsync();
+
+    return Results.Ok(restis);
 });
 
 // ===== BOOKINGER =====
@@ -129,7 +156,7 @@ app.MapPost("/bookings", async (Booking newBooking, IsTidDbContext db) =>
 
     newBooking.Id = 0;
     newBooking.IceSurface = null;
-    newBooking.Status = BookingStatus.Active; // Nye bookinger er alltid aktive
+    newBooking.Status = BookingStatus.Active;
     newBooking.ReleasedAt = null;
     db.Bookings.Add(newBooking);
     await db.SaveChangesAsync();
@@ -171,7 +198,7 @@ app.MapPut("/bookings/{id}", async (int id, Booking updatedBooking, IsTidDbConte
     return Results.Ok(booking);
 });
 
-// frigi en booking, så andre kan bruke isen
+// Restis: frigi en booking, så andre kan bruke isen
 app.MapPost("/bookings/{id}/release", async (int id, IsTidDbContext db) =>
 {
     var booking = await db.Bookings.FindAsync(id);
@@ -197,7 +224,7 @@ app.MapPost("/bookings/{id}/release", async (int id, IsTidDbContext db) =>
     return Results.Ok(booking);
 });
 
-// Sletter en booking
+// Slett en booking
 app.MapDelete("/bookings/{id}", async (int id, IsTidDbContext db) =>
 {
     var booking = await db.Bookings.FindAsync(id);
