@@ -1,12 +1,35 @@
 import { useEffect, useState } from "react";
-import type { IceRink, SurfaceAvailability } from "./types";
+import type { IceRink, RestisSlot, SurfaceAvailability, TimeSlot } from "./types";
 import "./App.css";
 
 const API_URL = "http://localhost:5072";
 
-
+// "2026-12-05T17:00:00" → "17:00"
 function formatTime(isoString: string) {
   return isoString.slice(11, 16);
+}
+
+// "2026-12-13T19:00:00" → "søndag 13. desember"
+function formatDate(isoString: string) {
+  return new Date(isoString).toLocaleDateString("nb-NO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}
+
+// Velger CSS-klasse og tekst for et tidsrom
+function describeSlot(slot: TimeSlot) {
+  if (slot.isRestis) {
+    return { className: "slot slot--restis", label: "Restis – ledig" };
+  }
+  if (slot.isAvailable) {
+    return { className: "slot slot--free", label: "Ledig" };
+  }
+  return {
+    className: "slot slot--busy",
+    label: `Opptatt${slot.activity ? ` – ${slot.activity}` : ""}`,
+  };
 }
 
 type AvailabilityResult = {
@@ -17,19 +40,16 @@ type AvailabilityResult = {
 
 function App() {
   const [rinks, setRinks] = useState<IceRink[]>([]);
+  const [restis, setRestis] = useState<RestisSlot[]>([]);
   const [rinkId, setRinkId] = useState(1);
-  const [date, setDate] = useState("2026-12-05");
+  const [date, setDate] = useState("2026-12-12");
   const [result, setResult] = useState<AvailabilityResult | null>(null);
 
-  // Hvilken kombinasjon av hall og dato man vil vise
   const key = `${rinkId}-${date}`;
-
-  // Avledet state: man laster hvis resultatet ikke gjelder valgt hall og dato ennå
   const loading = result?.key !== key;
-
   const selectedRink = rinks.find((rink) => rink.id === rinkId);
 
-  // Hent alle ishaller én gang når siden åpnes
+  // Hent ishaller og Restis-listen én gang når siden åpnes
   useEffect(() => {
     let ignore = false;
 
@@ -41,7 +61,18 @@ function App() {
         }
       })
       .catch(() => {
-        // Feilen vises allerede av isvarselet under
+        // Feilen vises av isvarselet under
+      });
+
+    fetch(`${API_URL}/restis`)
+      .then((response) => response.json())
+      .then((data: RestisSlot[]) => {
+        if (!ignore) {
+          setRestis(data);
+        }
+      })
+      .catch(() => {
+        // Restis-listen er ikke kritisk, vi viser den bare hvis den finnes
       });
 
     return () => {
@@ -49,7 +80,7 @@ function App() {
     };
   }, []);
 
-  // Henter isvarselet hver gang hall eller dato endres
+  // Hent isvarselet hver gang hall eller dato endres
   useEffect(() => {
     let ignore = false;
 
@@ -83,10 +114,36 @@ function App() {
   return (
     <main className="app">
       <h1>IsTid</h1>
+
+      {/* ===== RESTIS-LISTEN ===== */}
+      <section className="restis" aria-labelledby="restis-heading">
+        <h2 id="restis-heading">🧊 Restis – ledig is som ellers går til spille</h2>
+
+        {restis.length === 0 ? (
+          <p>Ingen frigitt istid akkurat nå.</p>
+        ) : (
+          <ul className="restis__list">
+            {restis.map((item) => (
+              <li key={item.bookingId} className="restis__item">
+                <span className="restis__when">
+                  {formatDate(item.startTime)}, {formatTime(item.startTime)}–
+                  {formatTime(item.endTime)}
+                </span>
+                <span className="restis__where">
+                  {item.iceRinkName} · {item.iceSurfaceName}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ===== ISVARSEL ===== */}
+      <h2>Isvarsel</h2>
       <p className="subtitle">
         {selectedRink
-          ? `Isvarsel for ${selectedRink.name} · Åpent ${selectedRink.openingTime.slice(0, 5)}–${selectedRink.closingTime.slice(0, 5)}`
-          : "Isvarsel"}
+          ? `${selectedRink.name} · Åpent ${selectedRink.openingTime.slice(0, 5)}–${selectedRink.closingTime.slice(0, 5)}`
+          : ""}
       </p>
 
       <div className="controls">
@@ -128,24 +185,20 @@ function App() {
             key={surface.iceSurfaceId}
             aria-labelledby={`surface-${surface.iceSurfaceId}`}
           >
-            <h2 id={`surface-${surface.iceSurfaceId}`}>{surface.iceSurfaceName}</h2>
+            <h3 id={`surface-${surface.iceSurfaceId}`}>{surface.iceSurfaceName}</h3>
 
             <ul className="slots">
-              {surface.slots.map((slot) => (
-                <li
-                  key={slot.start}
-                  className={slot.isAvailable ? "slot slot--free" : "slot slot--busy"}
-                >
-                  <span className="slot__time">
-                    {formatTime(slot.start)}–{formatTime(slot.end)}
-                  </span>
-                  <span className="slot__status">
-                    {slot.isAvailable
-                      ? "Ledig"
-                      : `Opptatt${slot.activity ? ` – ${slot.activity}` : ""}`}
-                  </span>
-                </li>
-              ))}
+              {surface.slots.map((slot) => {
+                const { className, label } = describeSlot(slot);
+                return (
+                  <li key={slot.start} className={className}>
+                    <span className="slot__time">
+                      {formatTime(slot.start)}–{formatTime(slot.end)}
+                    </span>
+                    <span className="slot__status">{label}</span>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         ))}

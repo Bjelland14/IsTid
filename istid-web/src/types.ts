@@ -3,6 +3,7 @@ export type TimeSlot = {
   end: string;
   isAvailable: boolean;
   activity: string | null;
+  isRestis: boolean;
 };
 
 export type SurfaceAvailability = {
@@ -24,4 +25,13 @@ export type IceRink = {
   openingTime: string;
   closingTime: string;
   iceSurfaces: IceSurface[];
+};
+
+export type RestisSlot = {
+  bookingId: number;
+  iceRinkName: string;
+  iceSurfaceName: string;
+  startTime: string;
+  endTime: string;
+  releasedAt: string | null;
 };

@@ -32,6 +32,8 @@ select {
   min-width: 12rem;
 }
 
+/* ===== Isvarsel ===== */
+
 .slots {
   list-style: none;
   padding: 0;
@@ -61,12 +63,61 @@ select {
   color: #5c1210;
 }
 
+.slot--restis {
+  background: #e7f0fb;
+  border-color: #1a5fb4;
+  color: #0b2e59;
+}
+
 .slot__time {
   font-variant-numeric: tabular-nums;
 }
 
 .slot__status {
   font-weight: 600;
+}
+
+/* ===== Restis-listen ===== */
+
+.restis {
+  background: #f3f7fd;
+  border: 2px solid #1a5fb4;
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.restis h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+  color: #0b2e59;
+}
+
+.restis__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.restis__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  background: #ffffff;
+  border-left: 0.5rem solid #1a5fb4;
+  border-radius: 0.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.restis__when {
+  font-weight: 600;
+}
+
+.restis__where {
+  color: #333;
 }
 
 .error {
