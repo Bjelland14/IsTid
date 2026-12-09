@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using IsTid.Data;
 using IsTid.Models;
 using IsTid.Services;
@@ -8,7 +9,11 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<IsTidDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("IsTid")));
 
-// CORS: gi React-appen lov til å hente data
+// Vis enum-verdier som tekst i JSON ("Active" i stedet for 0)
+builder.Services.ConfigureHttpJsonOptions(options =>
+    options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// CORS: gir React-appen lov til å hente data
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("Frontend", policy =>
@@ -27,11 +32,12 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors("Frontend");
 
-// Sjekker om en booking overlapper med en annen på samme isflate
+// Sjekker om en booking overlapper med en annen AKTIV booking på samme isflate
 async Task<bool> HasOverlapAsync(IsTidDbContext db, Booking candidate, int? ignoreId = null)
 {
     return await db.Bookings.AnyAsync(b =>
         b.Id != ignoreId &&
+        b.Status == BookingStatus.Active &&
         b.IceSurfaceId == candidate.IceSurfaceId &&
         candidate.StartTime < b.EndTime &&
         candidate.EndTime > b.StartTime);
@@ -65,6 +71,7 @@ app.MapGet("/icerinks/{id}/availability", async (int id, DateOnly date, IsTidDbC
 
     var bookings = await db.Bookings
         .Where(b => surfaceIds.Contains(b.IceSurfaceId)
+                 && b.Status == BookingStatus.Active
                  && b.StartTime < dayEnd
                  && b.EndTime > dayStart)
         .ToListAsync();
@@ -122,6 +129,8 @@ app.MapPost("/bookings", async (Booking newBooking, IsTidDbContext db) =>
 
     newBooking.Id = 0;
     newBooking.IceSurface = null;
+    newBooking.Status = BookingStatus.Active; // Nye bookinger er alltid aktive
+    newBooking.ReleasedAt = null;
     db.Bookings.Add(newBooking);
     await db.SaveChangesAsync();
 
@@ -162,7 +171,33 @@ app.MapPut("/bookings/{id}", async (int id, Booking updatedBooking, IsTidDbConte
     return Results.Ok(booking);
 });
 
-// Slett en booking
+// frigi en booking, så andre kan bruke isen
+app.MapPost("/bookings/{id}/release", async (int id, IsTidDbContext db) =>
+{
+    var booking = await db.Bookings.FindAsync(id);
+    if (booking is null)
+    {
+        return Results.NotFound();
+    }
+
+    if (booking.Status == BookingStatus.Released)
+    {
+        return Results.BadRequest("Bookingen er allerede frigitt.");
+    }
+
+    if (booking.EndTime <= DateTime.Now)
+    {
+        return Results.BadRequest("Kan ikke frigi en booking som allerede er ferdig.");
+    }
+
+    booking.Status = BookingStatus.Released;
+    booking.ReleasedAt = DateTime.Now;
+    await db.SaveChangesAsync();
+
+    return Results.Ok(booking);
+});
+
+// Sletter en booking
 app.MapDelete("/bookings/{id}", async (int id, IsTidDbContext db) =>
 {
     var booking = await db.Bookings.FindAsync(id);

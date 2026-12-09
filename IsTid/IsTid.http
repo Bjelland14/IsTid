@@ -95,3 +95,43 @@ Content-Type: application/json
 
 ### Isvarsel for Pilå Ishall 
 GET {{IsTid_HostAddress}}/icerinks/1/availability?date=2026-12-05
+
+
+### Restis 1: Opprett en booking i fremtiden
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2026-12-12T17:00:00",
+  "endTime": "2026-12-12T18:30:00",
+  "activity": "Trening",
+  "bookedBy": "U16-laget"
+}
+
+### Restis 2: Prøv å booke samme tid (skal gi 409, isen er opptatt)
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2026-12-12T17:00:00",
+  "endTime": "2026-12-12T18:00:00",
+  "activity": "Spontanhockey",
+  "bookedBy": "Vennegjengen"
+}
+
+### Restis 3: Frigi bookingen (bytt ut 1 med id-en fra Restis 1)
+POST {{IsTid_HostAddress}}/bookings/1/release
+
+### Restis 4: Prøv samme tid igjen (skal nå gi 201, isen er frigitt!)
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2026-12-12T17:00:00",
+  "endTime": "2026-12-12T18:00:00",
+  "activity": "Spontanhockey",
+  "bookedBy": "Vennegjengen"
+}
