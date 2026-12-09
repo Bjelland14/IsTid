@@ -15,10 +15,21 @@ label {
   margin-bottom: 0.25rem;
 }
 
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+select,
 input[type="date"] {
   font-size: 1rem;
   padding: 0.5rem;
-  margin-bottom: 1.5rem;
+}
+
+select {
+  min-width: 12rem;
 }
 
 .slots {

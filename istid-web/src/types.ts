@@ -10,3 +10,18 @@ export type SurfaceAvailability = {
   iceSurfaceName: string;
   slots: TimeSlot[];
 };
+
+export type IceSurface = {
+  id: number;
+  name: string;
+  iceRinkId: number;
+};
+
+export type IceRink = {
+  id: number;
+  name: string;
+  address: string;
+  openingTime: string;
+  closingTime: string;
+  iceSurfaces: IceSurface[];
+};
