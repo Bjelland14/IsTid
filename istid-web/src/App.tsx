@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import type { IceRink, RestisSlot, SurfaceAvailability, TimeSlot } from "./types";
 import "./App.css";
+import { WatchButton } from "./components/WatchButton";
+import { MyNotifications } from "./components/MyNotifications";
 
 const API_URL = "http://localhost:5072";
 
@@ -196,12 +198,23 @@ function App() {
                       {formatTime(slot.start)}–{formatTime(slot.end)}
                     </span>
                     <span className="slot__status">{label}</span>
+
+                    {!slot.isAvailable && (
+                      <WatchButton
+                        iceSurfaceId={surface.iceSurfaceId}
+                        start={slot.start}
+                        end={slot.end}
+                      />
+                    )}
                   </li>
                 );
               })}
             </ul>
-          </section>
+                   </section>
         ))}
+
+      {/* ===== MINE VARSLER ===== */}
+      <MyNotifications />
     </main>
   );
 }

@@ -35,3 +35,12 @@ export type RestisSlot = {
   endTime: string;
   releasedAt: string | null;
 };
+
+export type IceNotification = {
+  id: number;
+  watchId: number;
+  bookingId: number;
+  email: string;
+  message: string;
+  createdAt: string;
+};

@@ -1,75 +1,36 @@
-# React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+## IsTid – ledig is på to sekunder
+Litt info om IsTid
 
-Currently, two official plugins are available:
+# Problemet
+Bookingsystemene i ishallene er laget for de som administrerer istid. For spillere og publikum er det tungvint å finne ut om isen er ledig. I tillegg står mye istid tom når klubber avlyser treninger, fordi ingen andre vet at den er ledig.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Løsningen
+IsTid har tre kjernefunksjoner:
 
-## React Compiler
+ - Isvarsel: Velg ishall og dato, og se med én gang hvilke tider som er ledige, opptatte eller nylig frigitt.
+ - Restis: Klubber kan frigi istid de ikke skal bruke. Tiden vises for alle og kan bookes av andre.
+ - Varsle meg: Brukere kan be om å få beskjed hvis en opptatt tid blir ledig. (Backend ferdig, frontend under arbeid.)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Spond tar seg av laget. IsTid tar seg av isen.
 
-## Expanding the ESLint configuration
+## Teknisk
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Backend: C# og ASP.NET Core Web API (.NET 10) med Minimal API
+- Database: Entity Framework Core med SQLite, migreringer og relasjoner (ishaller → isflater → bookinger)
+- Frontend: React og TypeScript (Vite), med ESLint
+- Full CRUD med validering og riktige HTTP-statuskoder (400, 404, 409)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Det jeg er mest fornøyd med
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Dobbeltbooking-sjekken: To bookinger på samme isflate kan ikke overlappe. Regelen er at ett tidsrom starter før det andre  slutter og slutter etter at det andre starter. Ved endring hopper bookingen over seg selv.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+-Isvarsel-algoritmen: Jeg går gjennom dagen med en peker fra åpning til stenging og deler den i ledige og opptatte tidsrom.En    andre runde markerer frigitt tid som Restis.
 
-```
+-Varsler lagres i samme transaksjon som frigivelsen av bookingen, så de kan aldri komme ut av takt.
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+-Universell utforming fra start: Status vises med både farge og tekst, overskriftene følger riktig hierarki, og feilmeldinger    
+ leses opp av skjermlesere.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+-React uten unødvendige renders: Lastestatus er avledet fra state i stedet for å settes i en effect, og gamle svar ignoreres for 
+ å unngå race conditions.
