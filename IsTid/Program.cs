@@ -43,6 +43,49 @@ async Task<bool> HasOverlapAsync(IsTidDbContext db, Booking candidate, int? igno
         candidate.EndTime > b.StartTime);
 }
 
+// Varsle meg: lager varsler til alle som venter på tiden som ble ledig
+async Task NotifyWatchersAsync(IsTidDbContext db, Booking freedBooking)
+{
+    var watches = await db.Watches
+        .Where(w => w.IceSurfaceId == freedBooking.IceSurfaceId
+                 && w.StartTime < freedBooking.EndTime
+                 && w.EndTime > freedBooking.StartTime)
+        .ToListAsync();
+
+    if (watches.Count == 0)
+    {
+        return;
+    }
+
+    var surface = await db.IceSurfaces.FindAsync(freedBooking.IceSurfaceId);
+    var rink = surface is null ? null : await db.IceRinks.FindAsync(surface.IceRinkId);
+
+    var message =
+        $"{rink?.Name} – {surface?.Name} ble ledig " +
+        $"{freedBooking.StartTime:dd.MM} kl. {freedBooking.StartTime:HH:mm}–{freedBooking.EndTime:HH:mm}!";
+
+    foreach (var watch in watches)
+    {
+        // Unngå doble varsler for samme ønske og samme booking
+        var alreadyNotified = await db.Notifications.AnyAsync(n =>
+            n.WatchId == watch.Id && n.BookingId == freedBooking.Id);
+
+        if (alreadyNotified)
+        {
+            continue;
+        }
+
+        db.Notifications.Add(new Notification
+        {
+            WatchId = watch.Id,
+            BookingId = freedBooking.Id,
+            Email = watch.Email,
+            Message = message,
+            CreatedAt = DateTime.Now
+        });
+    }
+}
+
 // ===== ISHALLER =====
 
 // Hent alle ishaller med isflatene sine
@@ -69,7 +112,6 @@ app.MapGet("/icerinks/{id}/availability", async (int id, DateOnly date, IsTidDbC
     var dayEnd = date.ToDateTime(rink.ClosingTime);
     var surfaceIds = rink.IceSurfaces.Select(s => s.Id).ToList();
 
-    // Hent både aktive og frigitte bookinger denne dagen
     var bookings = await db.Bookings
         .Where(b => surfaceIds.Contains(b.IceSurfaceId)
                  && b.StartTime < dayEnd
@@ -103,7 +145,6 @@ app.MapGet("/restis", async (IsTidDbContext db) =>
         join r in db.IceRinks on s.IceRinkId equals r.Id
         where b.Status == BookingStatus.Released
               && b.EndTime > now
-              // Ikke vis tid som noen allerede har booket på nytt
               && !db.Bookings.Any(a =>
                     a.Status == BookingStatus.Active
                     && a.IceSurfaceId == b.IceSurfaceId
@@ -114,6 +155,46 @@ app.MapGet("/restis", async (IsTidDbContext db) =>
     ).ToListAsync();
 
     return Results.Ok(restis);
+});
+
+// ===== VARSLE MEG =====
+
+// Opprett et ønske om varsel
+app.MapPost("/watches", async (Watch newWatch, IsTidDbContext db) =>
+{
+    if (!await db.IceSurfaces.AnyAsync(s => s.Id == newWatch.IceSurfaceId))
+    {
+        return Results.BadRequest("Isflaten finnes ikke.");
+    }
+
+    if (newWatch.EndTime <= newWatch.StartTime)
+    {
+        return Results.BadRequest("Sluttid må være etter starttid.");
+    }
+
+    if (string.IsNullOrWhiteSpace(newWatch.Email) || !newWatch.Email.Contains('@'))
+    {
+        return Results.BadRequest("Skriv inn en gyldig e-postadresse.");
+    }
+
+    newWatch.Id = 0;
+    newWatch.Email = newWatch.Email.Trim().ToLowerInvariant();
+    newWatch.CreatedAt = DateTime.Now;
+    db.Watches.Add(newWatch);
+    await db.SaveChangesAsync();
+
+    return Results.Created($"/watches/{newWatch.Id}", newWatch);
+});
+
+// Hent varsler for en e-postadresse (nyeste først)
+app.MapGet("/notifications", async (string email, IsTidDbContext db) =>
+{
+    var normalizedEmail = email.Trim().ToLowerInvariant();
+
+    return await db.Notifications
+        .Where(n => n.Email == normalizedEmail)
+        .OrderByDescending(n => n.CreatedAt)
+        .ToListAsync();
 });
 
 // ===== BOOKINGER =====
@@ -219,6 +300,8 @@ app.MapPost("/bookings/{id}/release", async (int id, IsTidDbContext db) =>
 
     booking.Status = BookingStatus.Released;
     booking.ReleasedAt = DateTime.Now;
+
+    await NotifyWatchersAsync(db, booking); // Varsle de som venter
     await db.SaveChangesAsync();
 
     return Results.Ok(booking);
@@ -231,6 +314,12 @@ app.MapDelete("/bookings/{id}", async (int id, IsTidDbContext db) =>
     if (booking is null)
     {
         return Results.NotFound();
+    }
+
+    // Sletter man en aktiv booking i fremtiden, blir tiden også ledig
+    if (booking.Status == BookingStatus.Active && booking.EndTime > DateTime.Now)
+    {
+        await NotifyWatchersAsync(db, booking);
     }
 
     db.Bookings.Remove(booking);

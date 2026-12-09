@@ -12,6 +12,8 @@ public class IsTidDbContext : DbContext
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<IceRink> IceRinks => Set<IceRink>();
     public DbSet<IceSurface> IceSurfaces => Set<IceSurface>();
+    public DbSet<Watch> Watches => Set<Watch>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

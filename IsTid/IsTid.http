@@ -156,3 +156,35 @@ POST {{IsTid_HostAddress}}/bookings/5/release
 
 ### Restis-listen
 GET {{IsTid_HostAddress}}/restis
+
+### Varsle meg 1: Opprett en booking 14. desember
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2026-12-14T17:30:00",
+  "endTime": "2026-12-14T18:30:00",
+  "activity": "Trening",
+  "bookedBy": "U14-laget"
+}
+
+### Varsle meg 2: Si fra hvis 17:00–19:00 blir ledig
+POST {{IsTid_HostAddress}}/watches
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2026-12-14T17:00:00",
+  "endTime": "2026-12-14T19:00:00",
+  "email": "test@eksempel.no"
+}
+
+### Varsle meg 3: Sjekk varsler (skal være tom)
+GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
+
+### Varsle meg 4: Frigi bookingen (bytt ut id med svaret fra Varsle meg 1)
+POST {{IsTid_HostAddress}}/bookings/7/release
+
+### Varsle meg 5: Sjekk varsler igjen (nå skal det ligge et varsel!)
+GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
