@@ -188,3 +188,18 @@ POST {{IsTid_HostAddress}}/bookings/7/release
 
 ### Varsle meg 5: Sjekk varsler igjen (nå skal det ligge et varsel!)
 GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
+
+### Test januar: Opprett booking 10. januar
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2027-01-10T17:00:00",
+  "endTime": "2027-01-10T18:30:00",
+  "activity": "Trening",
+  "bookedBy": "U16-laget"
+}
+
+### Test januar: Frigi bookingen
+POST {{IsTid_HostAddress}}/bookings/4/release
