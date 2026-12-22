@@ -3,25 +3,13 @@ import type { IceRink, RestisSlot, SurfaceAvailability, TimeSlot } from "./types
 import "./App.css";
 import { WatchButton } from "./components/WatchButton";
 import { MyNotifications } from "./components/MyNotifications";
-import { Header } from "./components/Header.tsx";
-import { Hero } from "./components/Hero.tsx";
-import { NowStatus } from "./components/NowStatus.tsx";
+import { Header } from "./components/Header";
+import { Hero } from "./components/Hero";
+import { NowStatus } from "./components/NowStatus";
+import { RestisList } from "./components/RestisList";
+import { formatTime } from "./format";
 
 const API_URL = "http://localhost:5072";
-
-// "2026-12-05T17:00:00" → "17:00"
-function formatTime(isoString: string) {
-  return isoString.slice(11, 16);
-}
-
-// "2026-12-13T19:00:00" → "søndag 13. desember"
-function formatDate(isoString: string) {
-  return new Date(isoString).toLocaleDateString("nb-NO", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  });
-}
 
 // Velger CSS-klasse og tekst for et tidsrom
 function describeSlot(slot: TimeSlot) {
@@ -116,110 +104,98 @@ function App() {
     };
   }, [rinkId, date]);
 
-    return (
+  // Kalles når noen klikker «Se i isvarselet» i Restis-listen
+  function showInIsvarsel(iceRinkId: number, newDate: string) {
+    setRinkId(iceRinkId);
+    setDate(newDate);
+    document.getElementById("isvarsel")?.scrollIntoView();
+  }
+
+  return (
     <>
       <Header />
       <Hero />
       <NowStatus rinks={rinks} />
+
       <main className="app">
+        {/* ===== RESTIS-LISTEN ===== */}
+        <RestisList restis={restis} onShow={showInIsvarsel} />
 
-      {/* ===== RESTIS-LISTEN ===== */}
-      <section className="restis" aria-labelledby="restis-heading">
-        <h2 id="restis-heading">🧊 Restis – ledig is som ellers går til spille</h2>
+        {/* ===== ISVARSEL ===== */}
+        <h2 id="isvarsel">Isvarsel</h2>
+        <p className="subtitle">
+          {selectedRink
+            ? `${selectedRink.name} · Åpent ${selectedRink.openingTime.slice(0, 5)}–${selectedRink.closingTime.slice(0, 5)}`
+            : ""}
+        </p>
 
-        {restis.length === 0 ? (
-          <p>Ingen frigitt istid akkurat nå.</p>
-        ) : (
-          <ul className="restis__list">
-            {restis.map((item) => (
-              <li key={item.bookingId} className="restis__item">
-                <span className="restis__when">
-                  {formatDate(item.startTime)}, {formatTime(item.startTime)}–
-                  {formatTime(item.endTime)}
-                </span>
-                <span className="restis__where">
-                  {item.iceRinkName} · {item.iceSurfaceName}
-                </span>
-              </li>
-            ))}
-          </ul>
+        <div className="controls">
+          <div>
+            <label htmlFor="rink">Velg ishall</label>
+            <select
+              id="rink"
+              value={rinkId}
+              onChange={(event) => setRinkId(Number(event.target.value))}
+            >
+              {rinks.map((rink) => (
+                <option key={rink.id} value={rink.id}>
+                  {rink.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="date">Velg dato</label>
+            <input
+              id="date"
+              type="date"
+              value={date}
+              onChange={(event) => setDate(event.target.value)}
+            />
+          </div>
+        </div>
+
+        {loading && <p>Henter isvarsel …</p>}
+
+        {!loading && result?.error && (
+          <p role="alert" className="error">{result.error}</p>
         )}
-      </section>
 
-      {/* ===== ISVARSEL ===== */}
-      <h2>Isvarsel</h2>
-      <p className="subtitle">
-        {selectedRink
-          ? `${selectedRink.name} · Åpent ${selectedRink.openingTime.slice(0, 5)}–${selectedRink.closingTime.slice(0, 5)}`
-          : ""}
-      </p>
+        {!loading &&
+          result?.surfaces.map((surface) => (
+            <section
+              key={surface.iceSurfaceId}
+              aria-labelledby={`surface-${surface.iceSurfaceId}`}
+            >
+              <h3 id={`surface-${surface.iceSurfaceId}`}>{surface.iceSurfaceName}</h3>
 
-      <div className="controls">
-        <div>
-          <label htmlFor="rink">Velg ishall</label>
-          <select
-            id="rink"
-            value={rinkId}
-            onChange={(event) => setRinkId(Number(event.target.value))}
-          >
-            {rinks.map((rink) => (
-              <option key={rink.id} value={rink.id}>
-                {rink.name}
-              </option>
-            ))}
-          </select>
-        </div>
+              <ul className="slots">
+                {surface.slots.map((slot) => {
+                  const { className, label } = describeSlot(slot);
+                  return (
+                    <li key={slot.start} className={className}>
+                      <span className="slot__time">
+                        {formatTime(slot.start)}–{formatTime(slot.end)}
+                      </span>
+                      <span className="slot__status">{label}</span>
 
-        <div>
-          <label htmlFor="date">Velg dato</label>
-          <input
-            id="date"
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-          />
-        </div>
-      </div>
+                      {!slot.isAvailable && (
+                        <WatchButton
+                          iceSurfaceId={surface.iceSurfaceId}
+                          start={slot.start}
+                          end={slot.end}
+                        />
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
 
-      {loading && <p>Henter isvarsel …</p>}
-
-      {!loading && result?.error && (
-        <p role="alert" className="error">{result.error}</p>
-      )}
-
-      {!loading &&
-        result?.surfaces.map((surface) => (
-          <section
-            key={surface.iceSurfaceId}
-            aria-labelledby={`surface-${surface.iceSurfaceId}`}
-          >
-            <h3 id={`surface-${surface.iceSurfaceId}`}>{surface.iceSurfaceName}</h3>
-
-            <ul className="slots">
-              {surface.slots.map((slot) => {
-                const { className, label } = describeSlot(slot);
-                return (
-                  <li key={slot.start} className={className}>
-                    <span className="slot__time">
-                      {formatTime(slot.start)}–{formatTime(slot.end)}
-                    </span>
-                    <span className="slot__status">{label}</span>
-
-                    {!slot.isAvailable && (
-                      <WatchButton
-                        iceSurfaceId={surface.iceSurfaceId}
-                        start={slot.start}
-                        end={slot.end}
-                      />
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-                   </section>
-        ))}
-      {/* ===== MINE VARSLER ===== */}
-      <MyNotifications />
+        {/* ===== MINE VARSLER ===== */}
+        <MyNotifications />
       </main>
     </>
   );

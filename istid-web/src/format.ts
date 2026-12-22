@@ -13,3 +13,12 @@ export function localIsoNow() {
     `T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
   );
 }
+
+// "2026-12-13T19:00:00" → "søndag 13. desember"
+export function formatDate(isoString: string) {
+  return new Date(isoString).toLocaleDateString("nb-NO", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+}

@@ -29,6 +29,7 @@ export type IceRink = {
 
 export type RestisSlot = {
   bookingId: number;
+  iceRinkId: number;
   iceRinkName: string;
   iceSurfaceName: string;
   startTime: string;

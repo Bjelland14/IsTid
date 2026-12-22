@@ -151,7 +151,7 @@ app.MapGet("/restis", async (IsTidDbContext db) =>
                     && a.StartTime < b.EndTime
                     && a.EndTime > b.StartTime)
         orderby b.StartTime
-        select new RestisSlot(b.Id, r.Name, s.Name, b.StartTime, b.EndTime, b.ReleasedAt)
+        select new RestisSlot(b.Id, r.Id, r.Name, s.Name, b.StartTime, b.EndTime, b.ReleasedAt)
     ).ToListAsync();
 
     return Results.Ok(restis);

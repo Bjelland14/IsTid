@@ -9,6 +9,7 @@ public record SurfaceAvailability(int IceSurfaceId, string IceSurfaceName, List<
 // Én frigitt istid i Restis-listen
 public record RestisSlot(
     int BookingId,
+    int IceRinkId,
     string IceRinkName,
     string IceSurfaceName,
     DateTime StartTime,

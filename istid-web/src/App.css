@@ -1,7 +1,8 @@
 .app {
-  max-width: 40rem;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 1.5rem 1rem;
+  padding: 0 32px 64px;
+  box-sizing: border-box;
 }
 
 .subtitle {
@@ -82,49 +83,89 @@ select {
 /* ===== Restis-listen ===== */
 
 .restis {
-  background: #f3f7fd;
-  border: 2px solid #1a5fb4;
-  border-radius: 0.5rem;
-  padding: 1rem 1.25rem;
-  margin-bottom: 2rem;
+  margin-top: 48px;
+  background: #0f3a66;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.restis h2 {
-  margin-top: 0;
-  font-size: 1.2rem;
-  color: #0b2e59;
+.restis__header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  text-transform: uppercase;
+}
+
+.restis__header p {
+  margin: 6px 0 0;
+  color: #d6e4f0;
+  font-size: 17px;
+}
+
+.restis__empty {
+  margin: 0;
+  color: #d6e4f0;
 }
 
 .restis__list {
   list-style: none;
-  padding: 0;
   margin: 0;
+  padding: 0;
   display: grid;
-  gap: 0.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
 }
 
 .restis__item {
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 18px 20px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  background: #ffffff;
-  border-left: 0.5rem solid #1a5fb4;
-  border-radius: 0.25rem;
-  padding: 0.75rem 1rem;
+  align-items: center;
+  gap: 12px;
 }
 
 .restis__when {
-  font-weight: 600;
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.restis__when::first-letter {
+  text-transform: uppercase;
 }
 
 .restis__where {
-  color: #333;
+  margin: 4px 0 0;
+  color: var(--ink-soft);
 }
 
-.error {
-  color: #b3261e;
-  font-weight: 600;
+.restis__button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #1a5fb4;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.restis__button:hover,
+.restis__button:focus-visible {
+  background: #0f3a66;
+  outline: 3px solid #7cc4ff;
+  outline-offset: 2px;
 }
 
 /* ===== Varsle meg ===== */

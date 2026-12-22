@@ -38,7 +38,7 @@ export function MyNotifications() {
   }
 
   return (
-    <section className="notifications" aria-labelledby="notifications-heading">
+    <section id="varsler" className="notifications" aria-labelledby="notifications-heading">
       <h2 id="notifications-heading">🔔 Mine varsler</h2>
 
       <form onSubmit={handleSubmit}>
