@@ -415,3 +415,82 @@ select {
   margin: 0;
   font-size: 14px;
 }
+
+/* ===== Ledig nå ===== */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.now {
+  position: relative;
+  max-width: 1200px;
+  margin: -32px auto 0;
+  padding: 0 32px;
+  box-sizing: border-box;
+}
+
+.now__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.now__card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 22px 24px;
+  box-shadow: 0 6px 20px rgba(11, 31, 51, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 16px;
+}
+
+.now__where {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.now__detail {
+  margin: 4px 0 0;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.now__badge {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.now__badge--free {
+  background: #e6f4ea;
+  color: #0b3d17;
+}
+
+.now__badge--restis {
+  background: #e7f0fb;
+  color: #0b2e59;
+}
+
+.now__badge--busy {
+  background: #fdecea;
+  color: #5c1210;
+}
+
+.now__badge--closed {
+  background: #e5e9ee;
+  color: #33414f;
+}

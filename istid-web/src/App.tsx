@@ -5,6 +5,7 @@ import { WatchButton } from "./components/WatchButton";
 import { MyNotifications } from "./components/MyNotifications";
 import { Header } from "./components/Header.tsx";
 import { Hero } from "./components/Hero.tsx";
+import { NowStatus } from "./components/NowStatus.tsx";
 
 const API_URL = "http://localhost:5072";
 
@@ -119,6 +120,7 @@ function App() {
     <>
       <Header />
       <Hero />
+      <NowStatus rinks={rinks} />
       <main className="app">
 
       {/* ===== RESTIS-LISTEN ===== */}

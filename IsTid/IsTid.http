@@ -1,205 +1,141 @@
 @IsTid_HostAddress = http://localhost:5072
 
+# =========================================
+# OVERSIKT
+# =========================================
+
 ### Hent alle ishaller med isflater
 GET {{IsTid_HostAddress}}/icerinks
 
-### Hent alle bookinger
+### Hent alle bookinger (bruk denne for å finne id-er)
 GET {{IsTid_HostAddress}}/bookings
 
-### Opprett booking på Bane 1
+### Isvarsel for Pilå Ishall en gitt dato
+GET {{IsTid_HostAddress}}/icerinks/1/availability?date=2027-01-15
+
+### Restis-listen
+GET {{IsTid_HostAddress}}/restis
+
+
+# =========================================
+# BOOKINGER (CRUD)
+# =========================================
+
+### Opprett booking i Pilå Ishall (isflate 1)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
   "iceSurfaceId": 1,
-  "startTime": "2026-12-05T17:00:00",
-  "endTime": "2026-12-05T18:30:00",
+  "startTime": "2027-01-15T17:00:00",
+  "endTime": "2027-01-15T18:30:00",
   "activity": "Trening",
   "bookedBy": "U16-laget"
 }
 
-### Opprett booking på Bane 2
+### Opprett booking i Vågen Ishall (isflate 2)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
   "iceSurfaceId": 2,
-  "startTime": "2026-12-07T18:00:00",
-  "endTime": "2026-12-07T19:30:00",
+  "startTime": "2027-01-15T19:00:00",
+  "endTime": "2027-01-15T20:30:00",
   "activity": "Kamp",
   "bookedBy": "Seniorlaget"
 }
 
-### Endre booking 1
+### Endre en booking (bytt ut id)
 PUT {{IsTid_HostAddress}}/bookings/1
 Content-Type: application/json
 
 {
   "iceSurfaceId": 1,
-  "startTime": "2026-12-05T18:00:00",
-  "endTime": "2026-12-05T19:30:00",
+  "startTime": "2027-01-15T18:00:00",
+  "endTime": "2027-01-15T19:30:00",
   "activity": "Trening",
   "bookedBy": "U16-laget"
 }
 
-### Slett booking 2
-DELETE {{IsTid_HostAddress}}/bookings/2
+### Slett en booking (bytt ut id)
+DELETE {{IsTid_HostAddress}}/bookings/1
 
-### Ugyldig booking (slutter før den starter)
-POST {{IsTid_HostAddress}}/bookings
-Content-Type: application/json
 
-{
-  "iceSurfaceId": 2,
-  "startTime": "2026-12-08T18:00:00",
-  "endTime": "2026-12-08T17:00:00",
-  "activity": "Trening",
-  "bookedBy": "U12-laget"
-}
+# =========================================
+# VALIDERING (skal feile)
+# =========================================
 
-### Dobbeltbooking (overlapper med booking 1 på Bane 1)
+### Ugyldig tid: slutter før den starter (skal gi 400)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
   "iceSurfaceId": 1,
-  "startTime": "2026-12-05T18:00:00",
-  "endTime": "2026-12-05T19:00:00",
+  "startTime": "2027-01-16T18:00:00",
+  "endTime": "2027-01-16T17:00:00",
   "activity": "Trening",
-  "bookedBy": "U14-laget"
+  "bookedBy": "U12-laget"
 }
 
-### Samme tid, men på Bane 2 (skal gå bra)
-POST {{IsTid_HostAddress}}/bookings
-Content-Type: application/json
-
-{
-  "iceSurfaceId": 2,
-  "startTime": "2026-12-05T18:00:00",
-  "endTime": "2026-12-05T19:00:00",
-  "activity": "Trening",
-  "bookedBy": "U14-laget"
-}
-
-### Isflate som ikke finnes
+### Isflate som ikke finnes (skal gi 400)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
   "iceSurfaceId": 99,
-  "startTime": "2026-12-09T18:00:00",
-  "endTime": "2026-12-09T19:00:00",
+  "startTime": "2027-01-16T18:00:00",
+  "endTime": "2027-01-16T19:00:00",
   "activity": "Trening",
   "bookedBy": "U10-laget"
 }
 
-### Isvarsel for Pilå Ishall 
-GET {{IsTid_HostAddress}}/icerinks/1/availability?date=2026-12-05
-
-
-### Restis 1: Opprett en booking i fremtiden
+### Dobbeltbooking: overlapper med første booking over (skal gi 409)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
   "iceSurfaceId": 1,
-  "startTime": "2026-12-12T17:00:00",
-  "endTime": "2026-12-12T18:30:00",
-  "activity": "Trening",
-  "bookedBy": "U16-laget"
-}
-
-### Restis 2: Prøv å booke samme tid (skal gi 409, isen er opptatt)
-POST {{IsTid_HostAddress}}/bookings
-Content-Type: application/json
-
-{
-  "iceSurfaceId": 1,
-  "startTime": "2026-12-12T17:00:00",
-  "endTime": "2026-12-12T18:00:00",
-  "activity": "Spontanhockey",
-  "bookedBy": "Vennegjengen"
-}
-
-### Restis 3: Frigi bookingen (bytt ut 1 med id-en fra Restis 1)
-POST {{IsTid_HostAddress}}/bookings/1/release
-
-### Restis 4: Prøv samme tid igjen (skal nå gi 201, isen er frigitt!)
-POST {{IsTid_HostAddress}}/bookings
-Content-Type: application/json
-
-{
-  "iceSurfaceId": 1,
-  "startTime": "2026-12-12T17:00:00",
-  "endTime": "2026-12-12T18:00:00",
-  "activity": "Spontanhockey",
-  "bookedBy": "Vennegjengen"
-}
-
-### Isvarsel for Pilå Ishall 12. desember (skal vise Restis)
-GET {{IsTid_HostAddress}}/icerinks/1/availability?date=2026-12-12
-
-### Restis 5: Opprett en booking i Vågen Ishall
-POST {{IsTid_HostAddress}}/bookings
-Content-Type: application/json
-
-{
-  "iceSurfaceId": 2,
-  "startTime": "2026-12-13T19:00:00",
-  "endTime": "2026-12-13T20:00:00",
-  "activity": "Trening",
-  "bookedBy": "Seniorlaget"
-}
-
-### Restis 6: Frigi den (bytt ut id med svaret fra Restis 5)
-POST {{IsTid_HostAddress}}/bookings/5/release
-
-### Restis-listen
-GET {{IsTid_HostAddress}}/restis
-
-### Varsle meg 1: Opprett en booking 14. desember
-POST {{IsTid_HostAddress}}/bookings
-Content-Type: application/json
-
-{
-  "iceSurfaceId": 1,
-  "startTime": "2026-12-14T17:30:00",
-  "endTime": "2026-12-14T18:30:00",
+  "startTime": "2027-01-15T18:00:00",
+  "endTime": "2027-01-15T19:00:00",
   "activity": "Trening",
   "bookedBy": "U14-laget"
 }
 
-### Varsle meg 2: Si fra hvis 17:00–19:00 blir ledig
-POST {{IsTid_HostAddress}}/watches
-Content-Type: application/json
 
-{
-  "iceSurfaceId": 1,
-  "startTime": "2026-12-14T17:00:00",
-  "endTime": "2026-12-14T19:00:00",
-  "email": "test@eksempel.no"
-}
+# =========================================
+# RESTIS
+# =========================================
 
-### Varsle meg 3: Sjekk varsler (skal være tom)
-GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
+### Frigi en booking (bytt ut id)
+POST {{IsTid_HostAddress}}/bookings/1/release
 
-### Varsle meg 4: Frigi bookingen (bytt ut id med svaret fra Varsle meg 1)
-POST {{IsTid_HostAddress}}/bookings/7/release
-
-### Varsle meg 5: Sjekk varsler igjen (nå skal det ligge et varsel!)
-GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
-
-### Test januar: Opprett booking 10. januar
+### Book frigitt tid (skal gi 201 når tiden er frigitt)
 POST {{IsTid_HostAddress}}/bookings
 Content-Type: application/json
 
 {
   "iceSurfaceId": 1,
-  "startTime": "2027-01-10T17:00:00",
-  "endTime": "2027-01-10T18:30:00",
-  "activity": "Trening",
-  "bookedBy": "U16-laget"
+  "startTime": "2027-01-15T17:00:00",
+  "endTime": "2027-01-15T18:00:00",
+  "activity": "Spontanhockey",
+  "bookedBy": "Vennegjengen"
 }
 
-### Test januar: Frigi bookingen
-POST {{IsTid_HostAddress}}/bookings/4/release
+
+# =========================================
+# VARSLE MEG
+# =========================================
+
+### Ønske om varsel for en tid
+POST {{IsTid_HostAddress}}/watches
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 2,
+  "startTime": "2027-01-15T19:00:00",
+  "endTime": "2027-01-15T21:00:00",
+  "email": "test@eksempel.no"
+}
+
+### Sjekk varsler
+GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
