@@ -1,8 +1,15 @@
 :root {
-  font-family: system-ui, sans-serif;
+  --ink: #0b1f33;
+  --ink-soft: #4a5f73;
+  --ice: #eef4f9;
+  --line-blue: #7cc4ff;
+  --line-red: #e5484d;
+  --font-display: "Barlow Condensed", sans-serif;
+
+  font-family: Inter, system-ui, sans-serif;
   line-height: 1.5;
-  color: #1a1a1a;
-  background: #ffffff;
+  color: var(--ink);
+  background: var(--ice);
 }
 
 body {

@@ -3,6 +3,8 @@ import type { IceRink, RestisSlot, SurfaceAvailability, TimeSlot } from "./types
 import "./App.css";
 import { WatchButton } from "./components/WatchButton";
 import { MyNotifications } from "./components/MyNotifications";
+import { Header } from "./components/Header.tsx";
+import { Hero } from "./components/Hero.tsx";
 
 const API_URL = "http://localhost:5072";
 
@@ -113,9 +115,11 @@ function App() {
     };
   }, [rinkId, date]);
 
-  return (
-    <main className="app">
-      <h1>IsTid</h1>
+    return (
+    <>
+      <Header />
+      <Hero />
+      <main className="app">
 
       {/* ===== RESTIS-LISTEN ===== */}
       <section className="restis" aria-labelledby="restis-heading">
@@ -212,10 +216,10 @@ function App() {
             </ul>
                    </section>
         ))}
-
       {/* ===== MINE VARSLER ===== */}
       <MyNotifications />
-    </main>
+      </main>
+    </>
   );
 }
 
