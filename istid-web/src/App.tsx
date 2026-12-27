@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import type { IceRink, RestisSlot, SurfaceAvailability } from "./types";
+import type { IceRink, RestisSlot, SurfaceAvailability } from "./types.ts";
 import "./App.css";
-import { MyNotifications } from "./components/MyNotifications";
-import { Header } from "./components/Header";
-import { Hero } from "./components/Hero";
-import { NowStatus } from "./components/NowStatus";
-import { RestisList } from "./components/RestisList";
-import { Isvarsel } from "./components/Isvarsel";
+import { MyNotifications } from "./components/MyNotifications.tsx";
+import { Header } from "./components/Header.tsx";
+import { Hero } from "./components/Hero.tsx";
+import { NowStatus } from "./components/NowStatus.tsx";
+import { RestisList } from "./components/RestisList.tsx";
+import { Isvarsel } from "./components/Isvarsel.tsx";
+import { Footer } from "./components/Footer";
 
 const API_URL = "http://localhost:5072";
 
@@ -117,6 +118,8 @@ function App() {
 
         <MyNotifications />
       </main>
+            <Footer />
+
     </>
   );
 }

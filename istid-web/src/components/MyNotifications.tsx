@@ -39,26 +39,37 @@ export function MyNotifications() {
 
   return (
     <section id="varsler" className="notifications" aria-labelledby="notifications-heading">
-      <h2 id="notifications-heading">🔔 Mine varsler</h2>
+      <h2 id="notifications-heading">Mine varsler</h2>
+      <p className="notifications__intro">
+        Har du trykket «Varsle meg» på en opptatt tid? Skriv inn e-posten din for å se om
+        den har blitt ledig.
+      </p>
 
-      <form onSubmit={handleSubmit}>
-        <label htmlFor="notifications-email">Din e-post</label>
-        <div className="watch__row">
+      <form className="notifications__form" onSubmit={handleSubmit}>
+        <div className="notifications__field">
+          <label htmlFor="notifications-email">Din e-post</label>
           <input
             id="notifications-email"
             type="email"
             required
             autoComplete="email"
+            placeholder="navn@eksempel.no"
             value={email}
             onChange={(event) => setEmail(event.target.value)}
           />
-          <button type="submit">Vis varsler</button>
         </div>
+        <button type="submit" className="notifications__submit">
+          Vis varsler
+        </button>
       </form>
 
       {error && <p role="alert" className="error">{error}</p>}
 
-      {notifications && notifications.length === 0 && <p>Ingen varsler ennå.</p>}
+      {notifications && notifications.length === 0 && (
+        <p className="notifications__empty">
+          Ingen varsler ennå. Vi sier fra når en tid du venter på blir ledig.
+        </p>
+      )}
 
       {notifications && notifications.length > 0 && (
         <ul className="notifications__list">

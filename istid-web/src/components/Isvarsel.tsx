@@ -24,21 +24,24 @@ function describeSlot(slot: TimeSlot) {
     return { className: "iv-slot iv-slot--free", icon: null, label: "Ledig", canWatch: false };
   }
 
-  const kind = activityKind(slot.activity);
+  const kind: ActivityKind = activityKind(slot.activity);
+  const kindLabel: string = ACTIVITY_LABELS[kind];
 
   if (kind === "public") {
     return { className: "iv-slot iv-slot--public", icon: kind, label: "Publikumsskøyting · åpent for alle", canWatch: false };
   }
 
-  const showActivity =
-    slot.activity && slot.activity.toLowerCase() !== ACTIVITY_LABELS[kind].toLowerCase();
+  // Vis aktiviteten bare hvis den sier noe mer enn gruppenavnet
+  const activityText = slot.activity ?? "";
+  const showActivity = activityText !== "" && activityText.toLowerCase() !== kindLabel.toLowerCase();
 
   return {
     className: "iv-slot iv-slot--busy",
     icon: kind,
-    label: `Opptatt · ${ACTIVITY_LABELS[kind]}${showActivity ? ` – ${slot.activity}` : ""}`,
+    label: `Opptatt · ${kindLabel}${showActivity ? ` – ${activityText}` : ""}`,
     canWatch: true,
   };
+}
 
 // Skal tidsrommet vises med det valgte filteret?
 function matchesFilter(slot: TimeSlot, filter: Filter) {

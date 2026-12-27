@@ -220,36 +220,113 @@ select {
 /* ===== Mine varsler ===== */
 
 .notifications {
-  margin-top: 2.5rem;
-  padding-top: 1.5rem;
-  border-top: 2px solid #ddd;
+  margin-top: 56px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 6px 20px rgba(11, 31, 51, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notifications h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  text-transform: uppercase;
+}
+
+.notifications__intro {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.notifications__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.notifications__field {
+  flex: 1 1 260px;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notifications__field label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notifications__field input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #b9cbdc;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.notifications__submit {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notifications__submit:hover,
+.notifications__submit:focus-visible {
+  background: #1a5fb4;
+  outline: 3px solid #7cc4ff;
+  outline-offset: 2px;
+}
+
+.notifications__empty {
+  margin: 0;
+  color: var(--ink-soft);
 }
 
 .notifications__list {
   list-style: none;
+  margin: 0;
   padding: 0;
-  margin-top: 1rem;
-  display: grid;
-  gap: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .notifications__item {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 0.75rem 1rem;
-  border-left: 0.5rem solid #1a5fb4;
-  border-radius: 0.25rem;
-  background: #f3f7fd;
+  gap: 8px 16px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #e7f0fb;
+  color: #0b2e59;
 }
 
 .notifications__message {
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .notifications__time {
-  color: #444;
+  color: #3a4f63;
 }
 
 /* ===== Toppmeny ===== */
@@ -536,7 +613,6 @@ select {
   color: #33414f;
 }
 
-/* ===== Isvarsel (nytt design) ===== */
 
 .isvarsel {
   margin-top: 56px;
@@ -736,3 +812,53 @@ select {
 .isvarsel__swatch.iv-slot--busy { background: #b3261e; }
 .isvarsel__swatch.iv-slot--restis { background: #1a5fb4; }
 .isvarsel__swatch.iv-slot--public { background: #7b3fb8; }
+
+/* ===== Bunntekst ===== */
+
+.footer {
+  background: var(--ink);
+  color: #d6e4f0;
+}
+
+.footer__inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 28px 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  font-size: 15px;
+}
+
+.footer__logo {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.footer__text {
+  margin: 0;
+}
+
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.footer__links a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+
+.footer__links a:hover,
+.footer__links a:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+}
