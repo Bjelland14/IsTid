@@ -139,3 +139,39 @@ Content-Type: application/json
 
 ### Sjekk varsler
 GET {{IsTid_HostAddress}}/notifications?email=test@eksempel.no
+
+### Publikumsskøyting i Pilå Ishall
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2027-01-15T12:00:00",
+  "endTime": "2027-01-15T14:00:00",
+  "activity": "Publikumsskøyting",
+  "bookedBy": "Ishallen"
+}
+
+### Ishockey-kamp i Pilå Ishall
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2027-01-15T19:00:00",
+  "endTime": "2027-01-15T21:00:00",
+  "activity": "Kamp",
+  "bookedBy": "Seniorlaget"
+}
+
+### Kunstløp i Pilå Ishall
+POST {{IsTid_HostAddress}}/bookings
+Content-Type: application/json
+
+{
+  "iceSurfaceId": 1,
+  "startTime": "2027-01-15T08:00:00",
+  "endTime": "2027-01-15T09:30:00",
+  "activity": "Kunstløp",
+  "bookedBy": "Kunstløpklubben"
+}

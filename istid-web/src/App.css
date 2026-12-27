@@ -535,3 +535,204 @@ select {
   background: #e5e9ee;
   color: #33414f;
 }
+
+/* ===== Isvarsel (nytt design) ===== */
+
+.isvarsel {
+  margin-top: 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.isvarsel__top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.isvarsel h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  text-transform: uppercase;
+}
+
+.isvarsel__subtitle {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 17px;
+}
+
+.isvarsel__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.isvarsel__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.isvarsel__field label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.isvarsel__field select,
+.isvarsel__field input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #b9cbdc;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.isvarsel__field select {
+  min-width: 12rem;
+}
+
+.isvarsel__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.isvarsel__filters button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid #b9cbdc;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.isvarsel__filters button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.isvarsel__filters button:focus-visible {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+
+.isvarsel__card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 6px 20px rgba(11, 31, 51, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.isvarsel__card h3 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+
+.isvarsel__slots {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.isvarsel__empty {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.iv-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 14px 18px;
+  border-radius: 10px;
+}
+
+.iv-slot__time {
+  width: 110px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.iv-slot__status {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.iv-slot .watch__button {
+  flex-basis: auto;
+}
+
+.iv-slot--free {
+  background: #e6f4ea;
+  color: #0b3d17;
+}
+
+.iv-slot--busy {
+  background: #fdecea;
+  color: #5c1210;
+}
+
+.iv-slot--restis {
+  background: #e7f0fb;
+  color: #0b2e59;
+}
+
+.iv-slot--public {
+  background: #f4ecfb;
+  color: #3b1661;
+}
+
+.isvarsel__legend {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.isvarsel__legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.isvarsel__swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(11, 31, 51, 0.2);
+}
+
+.isvarsel__swatch.iv-slot--free { background: #1e7d34; }
+.isvarsel__swatch.iv-slot--busy { background: #b3261e; }
+.isvarsel__swatch.iv-slot--restis { background: #1a5fb4; }
+.isvarsel__swatch.iv-slot--public { background: #7b3fb8; }
