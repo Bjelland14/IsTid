@@ -1,13 +1,10 @@
+/* ===== Grunnoppsett ===== */
+
 .app {
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 32px 64px;
   box-sizing: border-box;
-}
-
-.subtitle {
-  margin-top: -0.5rem;
-  color: #444;
 }
 
 label {
@@ -16,317 +13,18 @@ label {
   margin-bottom: 0.25rem;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-select,
-input[type="date"] {
-  font-size: 1rem;
-  padding: 0.5rem;
-}
-
-select {
-  min-width: 12rem;
-}
-
-/* ===== Isvarsel ===== */
-
-.slots {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.slot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.75rem 1rem;
-  border-left: 0.5rem solid;
-  border-radius: 0.25rem;
-  font-size: 1.05rem;
-}
-
-.slot--free {
-  background: #e6f4ea;
-  border-color: #1e7d34;
-  color: #0b3d17;
-}
-
-.slot--busy {
-  background: #fdecea;
-  border-color: #b3261e;
-  color: #5c1210;
-}
-
-.slot--restis {
-  background: #e7f0fb;
-  border-color: #1a5fb4;
-  color: #0b2e59;
-}
-
-.slot__time {
-  font-variant-numeric: tabular-nums;
-}
-
-.slot__status {
+.error {
+  color: #b3261e;
   font-weight: 600;
 }
 
-/* ===== Restis-listen ===== */
-
-.restis {
-  margin-top: 48px;
-  background: #0f3a66;
-  color: #ffffff;
-  border-radius: 18px;
-  padding: 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.restis__header h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 40px;
-  text-transform: uppercase;
-}
-
-.restis__header p {
-  margin: 6px 0 0;
-  color: #d6e4f0;
-  font-size: 17px;
-}
-
-.restis__empty {
-  margin: 0;
-  color: #d6e4f0;
-}
-
-.restis__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 12px;
-}
-
-.restis__item {
-  background: #ffffff;
-  color: var(--ink);
-  border-radius: 12px;
-  padding: 18px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.restis__when {
-  margin: 0;
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.restis__when::first-letter {
-  text-transform: uppercase;
-}
-
-.restis__where {
-  margin: 4px 0 0;
-  color: var(--ink-soft);
-}
-
-.restis__button {
-  min-height: 44px;
-  padding: 0 18px;
-  border: 0;
-  border-radius: 10px;
-  background: #1a5fb4;
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.restis__button:hover,
-.restis__button:focus-visible {
-  background: #0f3a66;
-  outline: 3px solid #7cc4ff;
-  outline-offset: 2px;
-}
-
-/* ===== Varsle meg ===== */
-
-.watch__button {
-  flex-basis: 100%;
-  width: fit-content;
-  max-width: fit-content;
-  font-size: 0.95rem;
-  padding: 0.4rem 0.75rem;
-  border: 2px solid #5c1210;
-  border-radius: 0.25rem;
-  background: #ffffff;
-  color: #5c1210;
-  cursor: pointer;
-}
-
-.watch__button:hover,
-.watch__button:focus-visible {
-  background: #5c1210;
-  color: #ffffff;
-}
-
-.watch__form {
-  flex-basis: 100%;
-}
-
-.watch__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.watch__row input {
-  font-size: 1rem;
-  padding: 0.4rem 0.5rem;
-  min-width: 14rem;
-}
-
-.watch__row button {
-  font-size: 1rem;
-  padding: 0.4rem 0.75rem;
-  cursor: pointer;
-}
-
-.watch__done {
-  flex-basis: 100%;
-  margin: 0;
-  font-weight: 600;
-}
-
-/* ===== Mine varsler ===== */
-
-.notifications {
-  margin-top: 56px;
-  background: #ffffff;
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 6px 20px rgba(11, 31, 51, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.notifications h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 34px;
-  text-transform: uppercase;
-}
-
-.notifications__intro {
-  margin: 0;
-  max-width: 40rem;
-  color: var(--ink-soft);
-  font-size: 16px;
-}
-
-.notifications__form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 10px;
-}
-
-.notifications__field {
-  flex: 1 1 260px;
-  max-width: 28rem;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.notifications__field label {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.notifications__field input {
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 2px solid #b9cbdc;
-  border-radius: 8px;
-  font-family: inherit;
-  font-size: 16px;
-}
-
-.notifications__submit {
-  min-height: 44px;
-  padding: 0 20px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--ink);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 16px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.notifications__submit:hover,
-.notifications__submit:focus-visible {
-  background: #1a5fb4;
-  outline: 3px solid #7cc4ff;
-  outline-offset: 2px;
-}
-
-.notifications__empty {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.notifications__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.notifications__item {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 16px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: #e7f0fb;
-  color: #0b2e59;
-}
-
-.notifications__message {
-  font-weight: 700;
-}
-
-.notifications__time {
-  color: #3a4f63;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 /* ===== Toppmeny ===== */
@@ -536,15 +234,6 @@ select {
 
 /* ===== Ledig nå ===== */
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 .now {
   position: relative;
   max-width: 1200px;
@@ -613,6 +302,95 @@ select {
   color: #33414f;
 }
 
+/* ===== Restis ===== */
+
+.restis {
+  margin-top: 48px;
+  background: #0f3a66;
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.restis__header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  text-transform: uppercase;
+}
+
+.restis__header p {
+  margin: 6px 0 0;
+  color: #d6e4f0;
+  font-size: 17px;
+}
+
+.restis__empty {
+  margin: 0;
+  color: #d6e4f0;
+}
+
+.restis__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.restis__item {
+  background: #ffffff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.restis__when {
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.restis__when::first-letter {
+  text-transform: uppercase;
+}
+
+.restis__where {
+  margin: 4px 0 0;
+  color: var(--ink-soft);
+}
+
+.restis__button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #1a5fb4;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.restis__button:hover,
+.restis__button:focus-visible {
+  background: #0f3a66;
+  outline: 3px solid #7cc4ff;
+  outline-offset: 2px;
+}
+
+/* ===== Isvarsel ===== */
 
 .isvarsel {
   margin-top: 56px;
@@ -760,10 +538,6 @@ select {
   font-weight: 700;
 }
 
-.iv-slot .watch__button {
-  flex-basis: auto;
-}
-
 .iv-slot--free {
   background: #e6f4ea;
   color: #0b3d17;
@@ -812,6 +586,172 @@ select {
 .isvarsel__swatch.iv-slot--busy { background: #b3261e; }
 .isvarsel__swatch.iv-slot--restis { background: #1a5fb4; }
 .isvarsel__swatch.iv-slot--public { background: #7b3fb8; }
+
+/* ===== Varsle meg-knappen ===== */
+
+.watch__button {
+  flex-basis: auto;
+  width: fit-content;
+  font-size: 0.95rem;
+  padding: 0.4rem 0.75rem;
+  min-height: 44px;
+  border: 2px solid #5c1210;
+  border-radius: 0.5rem;
+  background: #ffffff;
+  color: #5c1210;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.watch__button:hover,
+.watch__button:focus-visible {
+  background: #5c1210;
+  color: #ffffff;
+}
+
+.watch__form {
+  flex-basis: 100%;
+}
+
+.watch__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.watch__row input {
+  font-size: 1rem;
+  padding: 0.4rem 0.5rem;
+  min-width: 14rem;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.watch__row button {
+  font-size: 1rem;
+  padding: 0.4rem 0.75rem;
+  min-height: 44px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.watch__done {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+}
+
+/* ===== Mine varsler ===== */
+
+.notifications {
+  margin-top: 56px;
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 6px 20px rgba(11, 31, 51, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.notifications h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  text-transform: uppercase;
+}
+
+.notifications__intro {
+  margin: 0;
+  max-width: 40rem;
+  color: var(--ink-soft);
+  font-size: 16px;
+}
+
+.notifications__form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.notifications__field {
+  flex: 1 1 260px;
+  max-width: 28rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.notifications__field label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.notifications__field input {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #b9cbdc;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.notifications__submit {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notifications__submit:hover,
+.notifications__submit:focus-visible {
+  background: #1a5fb4;
+  outline: 3px solid #7cc4ff;
+  outline-offset: 2px;
+}
+
+.notifications__empty {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.notifications__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.notifications__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  background: #e7f0fb;
+  color: #0b2e59;
+}
+
+.notifications__message {
+  font-weight: 700;
+}
+
+.notifications__time {
+  color: #3a4f63;
+}
 
 /* ===== Bunntekst ===== */
 
