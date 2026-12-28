@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import type { IceRink, RestisSlot, SurfaceAvailability } from "./types.ts";
+import type { IceRink, RestisSlot, SurfaceAvailability } from "./types";
 import "./App.css";
-import { MyNotifications } from "./components/MyNotifications.tsx";
-import { Header } from "./components/Header.tsx";
-import { Hero } from "./components/Hero.tsx";
-import { NowStatus } from "./components/NowStatus.tsx";
-import { RestisList } from "./components/RestisList.tsx";
-import { Isvarsel } from "./components/Isvarsel.tsx";
+import { MyNotifications } from "./components/MyNotifications";
+import { Header } from "./components/Header";
+import { Hero } from "./components/Hero";
+import { NowStatus } from "./components/NowStatus";
+import { RestisList } from "./components/RestisList";
+import { Isvarsel } from "./components/Isvarsel";
 import { Footer } from "./components/Footer";
 
 const API_URL = "http://localhost:5072";
@@ -24,10 +24,13 @@ function App() {
   const [date, setDate] = useState("2027-01-15");
   const [result, setResult] = useState<AvailabilityResult | null>(null);
 
-  const key = `${rinkId}-${date}`;
+  // Øker hver gang en booking lages eller frigis, så dataene hentes på nytt
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  const key = `${rinkId}-${date}-${refreshKey}`;
   const loading = result?.key !== key;
 
-  // Hent ishaller og Restis-listen én gang når siden åpnes
+  // Hent ishallene én gang når siden åpnes
   useEffect(() => {
     let ignore = false;
 
@@ -41,6 +44,15 @@ function App() {
       .catch(() => {
         // Feilen vises av isvarselet under
       });
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  // Hent Restis-listen når siden åpnes, og etter hver endring
+  useEffect(() => {
+    let ignore = false;
 
     fetch(`${API_URL}/restis`)
       .then((response) => response.json())
@@ -56,11 +68,12 @@ function App() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [refreshKey]);
 
-  // Hent isvarselet hver gang hall eller dato endres
+  // Hent isvarselet når hall eller dato endres, og etter hver endring
   useEffect(() => {
     let ignore = false;
+    const requestKey = `${rinkId}-${date}-${refreshKey}`;
 
     fetch(`${API_URL}/icerinks/${rinkId}/availability?date=${date}`)
       .then((response) => {
@@ -71,13 +84,13 @@ function App() {
       })
       .then((data: SurfaceAvailability[]) => {
         if (!ignore) {
-          setResult({ key: `${rinkId}-${date}`, surfaces: data, error: null });
+          setResult({ key: requestKey, surfaces: data, error: null });
         }
       })
       .catch(() => {
         if (!ignore) {
           setResult({
-            key: `${rinkId}-${date}`,
+            key: requestKey,
             surfaces: [],
             error: "Kunne ikke hente isvarselet. Kjører backend?",
           });
@@ -87,13 +100,18 @@ function App() {
     return () => {
       ignore = true;
     };
-  }, [rinkId, date]);
+  }, [rinkId, date, refreshKey]);
 
   // Kalles når noen klikker «Se i isvarselet» i Restis-listen
   function showInIsvarsel(iceRinkId: number, newDate: string) {
     setRinkId(iceRinkId);
     setDate(newDate);
     document.getElementById("isvarsel")?.scrollIntoView();
+  }
+
+  // Kalles når en booking er laget eller frigitt
+  function refresh() {
+    setRefreshKey((value) => value + 1);
   }
 
   return (
@@ -111,6 +129,7 @@ function App() {
           date={date}
           onRinkChange={setRinkId}
           onDateChange={setDate}
+          onChanged={refresh}
           loading={loading}
           error={result?.error ?? null}
           surfaces={loading ? [] : (result?.surfaces ?? [])}
@@ -118,8 +137,8 @@ function App() {
 
         <MyNotifications />
       </main>
-            <Footer />
 
+      <Footer />
     </>
   );
 }

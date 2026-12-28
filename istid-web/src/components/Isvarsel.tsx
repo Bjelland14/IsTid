@@ -4,6 +4,8 @@ import { formatTime } from "../format";
 import { activityKind, ACTIVITY_LABELS, type ActivityKind } from "../activity";
 import { ActivityIcon } from "./ActivityIcon";
 import { WatchButton } from "./WatchButton";
+import { BookingForm } from "./BookingForm";
+import { ReleaseButton } from "./ReleaseButton";
 
 type Filter = "all" | ActivityKind;
 
@@ -14,32 +16,65 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "figure", label: "Kunstløp" },
 ];
 
-// Velger farge, ikon og tekst for et tidsrom
-function describeSlot(slot: TimeSlot) {
+type SlotLook = {
+  className: string;
+  icon: "hockey" | "public" | "figure" | "restis" | null;
+  label: string;
+  canBook: boolean;
+  canWatch: boolean;
+  canRelease: boolean;
+};
+
+// Velger farge, ikon, tekst og hvilke knapper et tidsrom skal ha
+function describeSlot(slot: TimeSlot): SlotLook {
   if (slot.isRestis) {
-    return { className: "iv-slot iv-slot--restis", icon: "restis" as const, label: "Restis – nylig frigitt", canWatch: false };
+    return {
+      className: "iv-slot iv-slot--restis",
+      icon: "restis",
+      label: "Restis – nylig frigitt",
+      canBook: true,
+      canWatch: false,
+      canRelease: false,
+    };
   }
 
   if (slot.isAvailable) {
-    return { className: "iv-slot iv-slot--free", icon: null, label: "Ledig", canWatch: false };
+    return {
+      className: "iv-slot iv-slot--free",
+      icon: null,
+      label: "Ledig",
+      canBook: true,
+      canWatch: false,
+      canRelease: false,
+    };
   }
 
   const kind: ActivityKind = activityKind(slot.activity);
   const kindLabel: string = ACTIVITY_LABELS[kind];
 
   if (kind === "public") {
-    return { className: "iv-slot iv-slot--public", icon: kind, label: "Publikumsskøyting · åpent for alle", canWatch: false };
+    return {
+      className: "iv-slot iv-slot--public",
+      icon: "public",
+      label: "Publikumsskøyting · åpent for alle",
+      canBook: false,
+      canWatch: false,
+      canRelease: true,
+    };
   }
 
   // Vis aktiviteten bare hvis den sier noe mer enn gruppenavnet
   const activityText = slot.activity ?? "";
-  const showActivity = activityText !== "" && activityText.toLowerCase() !== kindLabel.toLowerCase();
+  const showActivity =
+    activityText !== "" && activityText.toLowerCase() !== kindLabel.toLowerCase();
 
   return {
     className: "iv-slot iv-slot--busy",
     icon: kind,
     label: `Opptatt · ${kindLabel}${showActivity ? ` – ${activityText}` : ""}`,
+    canBook: false,
     canWatch: true,
+    canRelease: true,
   };
 }
 
@@ -60,6 +95,7 @@ type IsvarselProps = {
   date: string;
   onRinkChange: (rinkId: number) => void;
   onDateChange: (date: string) => void;
+  onChanged: () => void;
   loading: boolean;
   error: string | null;
   surfaces: SurfaceAvailability[];
@@ -71,6 +107,7 @@ export function Isvarsel({
   date,
   onRinkChange,
   onDateChange,
+  onChanged,
   loading,
   error,
   surfaces,
@@ -160,23 +197,37 @@ export function Isvarsel({
               ) : (
                 <ul className="isvarsel__slots">
                   {visibleSlots.map((slot) => {
-                    const { className, icon, label, canWatch } = describeSlot(slot);
+                    const look = describeSlot(slot);
 
                     return (
-                      <li key={slot.start} className={className}>
+                      <li key={`${slot.start}-${slot.end}`} className={look.className}>
                         <span className="iv-slot__time">
                           {formatTime(slot.start)}–{formatTime(slot.end)}
                         </span>
                         <span className="iv-slot__status">
-                          {icon && <ActivityIcon kind={icon} />}
-                          {label}
+                          {look.icon && <ActivityIcon kind={look.icon} />}
+                          {look.label}
                         </span>
 
-                        {canWatch && (
+                        {look.canWatch && (
                           <WatchButton
                             iceSurfaceId={surface.iceSurfaceId}
                             start={slot.start}
                             end={slot.end}
+                          />
+                        )}
+
+                        {look.canRelease && slot.bookingId !== null && (
+                          <ReleaseButton bookingId={slot.bookingId} onReleased={onChanged} />
+                        )}
+
+                        {look.canBook && (
+                          <BookingForm
+                            iceSurfaceId={surface.iceSurfaceId}
+                            slotStart={slot.start}
+                            slotEnd={slot.end}
+                            isRestis={slot.isRestis}
+                            onBooked={onChanged}
                           />
                         )}
                       </li>

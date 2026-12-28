@@ -64,7 +64,7 @@ public static class AvailabilityCalculator
         return result;
     }
 
-    // Peker-algoritmen fra før: finner ledige og opptatte tidsrom
+    // Peker-algoritmen: finner ledige og opptatte tidsrom
     private static List<TimeSlot> CalculateFreeAndBusy(
         DateTime dayStart,
         DateTime dayEnd,
@@ -88,8 +88,9 @@ public static class AvailabilityCalculator
                 slots.Add(new TimeSlot(cursor, start, true, null, false));
             }
 
+            // Opptatt tid får med seg id-en til bookingen, så den kan frigis fra appen
             var busyStart = start < cursor ? cursor : start;
-            slots.Add(new TimeSlot(busyStart, end, false, booking.Activity, false));
+            slots.Add(new TimeSlot(busyStart, end, false, booking.Activity, false, booking.Id));
 
             cursor = end;
         }

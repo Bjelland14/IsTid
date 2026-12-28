@@ -1,7 +1,7 @@
 namespace IsTid.Models;
 
 // Ett tidsrom i isvarselet: ledig, opptatt eller Restis
-public record TimeSlot(DateTime Start, DateTime End, bool IsAvailable, string? Activity, bool IsRestis);
+public record TimeSlot(DateTime Start, DateTime End, bool IsAvailable, string? Activity, bool IsRestis, int? BookingId = null);
 
 // Isvarselet for én isflate
 public record SurfaceAvailability(int IceSurfaceId, string IceSurfaceName, List<TimeSlot> Slots);

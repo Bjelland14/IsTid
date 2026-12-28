@@ -4,6 +4,7 @@ export type TimeSlot = {
   isAvailable: boolean;
   activity: string | null;
   isRestis: boolean;
+  bookingId: number | null;
 };
 
 export type SurfaceAvailability = {

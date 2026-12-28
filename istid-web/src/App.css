@@ -802,3 +802,153 @@ label {
 .footer__links a:focus-visible {
   background: rgba(255, 255, 255, 0.12);
 }
+
+/* ===== Book og frigi ===== */
+
+button:focus-visible {
+  outline: 3px solid #1a5fb4;
+  outline-offset: 2px;
+}
+
+.book__button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #1e7d34;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.iv-slot--restis .book__button {
+  background: #1a5fb4;
+}
+
+.book__form {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.book__hint {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.book__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.book__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.book__field label {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.book__field input,
+.book__field select {
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 2px solid #b9cbdc;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.book__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.book__submit {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.book__submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.book__cancel,
+.release__no {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #b9cbdc;
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.release__button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid currentColor;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.release__confirm {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.release__yes {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #5c1210;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.release__error {
+  flex-basis: 100%;
+  margin: 0;
+}
